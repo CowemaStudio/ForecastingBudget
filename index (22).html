@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget Project · Cowema Studio Arsitektur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F1EB; --paper:#FBF9F5; --ink:#24231F; --ink2:#5F5B53; --ink3:#8C877D; --line:#E2DCD1; --line2:#EEE9E0;
+  --brass:#8C6A3F; --brass-l:#EADFCD; --ok:#2E7D4F; --warn:#B4532A;
+  --d-ars:#1F8A5E; --d-int:#4A6FD0; --d-lan:#C8622A; --d-oth:#9A958B;
+  --serif:'Cormorant Garamond',Georgia,serif; --sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--brass)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(244,241,235,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.brand{font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;text-decoration:none}
+.brand b{color:var(--ink)}
+.top h1{font:600 22px/1 var(--serif);margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--line2);color:var(--ink2);white-space:nowrap}
+.pill.ok{background:#E3F0E7;color:var(--ok)} .pill.busy{background:var(--brass-l);color:var(--brass)} .pill.err{background:#F6E1D7;color:var(--warn)}
+.btn{border:1px solid var(--line);background:var(--paper);padding:7px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink3)}
+.btn.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink2)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.tools{display:flex;gap:8px;align-items:center}
+
+/* cards */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:20px 0}
+.card h2{font:600 24px/1.1 var(--serif);margin:0 0 4px}
+.card .sub{color:var(--ink3);margin:0 0 18px;font-size:13px}
+.notice{background:var(--brass-l);color:#5B4527;border-radius:10px;padding:10px 14px;margin:16px 0 0;font-size:13px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+label.f input,label.f select,label.f textarea{font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.span2{grid-column:span 2}.span4{grid-column:1/-1}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpi .l{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.kpi .v{font:600 28px/1.15 var(--serif);margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--ink3);margin-top:2px}
+.kpi input.v{border:0;background:transparent;width:100%;padding:0;outline:none;border-bottom:1px dashed var(--line)}
+.kpi input.v:focus{border-bottom-color:var(--brass)}
+.v.neg{color:var(--warn)} .v.pos{color:var(--ok)}
+.stack{display:flex;gap:2px;height:12px;margin:18px 0 8px}
+.stack i{display:block;height:100%;border-radius:0}
+.stack i:first-child{border-radius:4px 0 0 4px}.stack i:last-child{border-radius:0 4px 4px 0}.stack i:only-child{border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+
+/* categories */
+.cat{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:16px 0;overflow:hidden}
+.cat-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line2)}
+.cat-h .tog{border:0;background:none;cursor:pointer;width:24px;color:var(--ink3);font-size:14px}
+.cat.closed .tog{transform:rotate(-90deg)} .cat.closed .tbl-wrap,.cat.closed .cat-f{display:none} .cat.closed .cat-h{border-bottom:0}
+.cat-h .idx{font:600 12px var(--sans);color:var(--ink3);width:26px}
+.cat-h input.cname{font:600 20px/1.2 var(--serif);border:0;background:transparent;flex:1;min-width:120px;padding:2px 4px;border-radius:6px}
+.cat-h input.cname:focus,.cat-h select:focus{outline:1px solid var(--brass-l);background:#fff}
+.cat-h select{border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 10px;font-size:12px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.cat-h .tot{text-align:right;min-width:170px;font-variant-numeric:tabular-nums}
+.cat-h .tot b{display:block;font:600 17px var(--serif)} .cat-h .tot span{font-size:12px;color:var(--ink3)}
+.iconb{border:1px solid transparent;background:none;border-radius:6px;cursor:pointer;color:var(--ink3);padding:3px 7px;font-size:13px}
+.iconb:hover{border-color:var(--line);color:var(--ink);background:#fff}
+.tbl-wrap{overflow-x:auto}
+table.ed{width:100%;border-collapse:collapse;min-width:1080px;table-layout:fixed}
+table.ed th{font:500 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line2);background:#F8F5F0}
+table.ed td{padding:5px 4px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.ed tbody tr[data-id]:hover td{background:#F6F2EA}
+table.ed td.no{color:var(--ink3);font-size:12px;padding-top:10px;text-align:center}
+/* kotak isian terlihat seperti sel spreadsheet */
+table.ed input,table.ed textarea,table.ed select{width:100%;border:1px solid #D9D2C5;background:#fff;border-radius:6px;padding:6px 8px;resize:none;overflow:hidden;line-height:1.4;min-height:34px;cursor:text}
+table.ed select{cursor:pointer;padding-right:4px}
+table.ed input:hover,table.ed textarea:hover,table.ed select:hover{border-color:var(--ink3)}
+table.ed input:focus,table.ed textarea:focus,table.ed select:focus{border-color:var(--brass);outline:none;box-shadow:0 0 0 3px rgba(140,106,63,.15)}
+table.ed ::placeholder{color:#BDB6A9}
+.howto{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:12.5px;color:var(--ink2);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:16px 0 0}
+.howto b{color:var(--ink);font-weight:600}
+.howto .k{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:4px;padding:0 6px;font-size:11px;margin:0 2px}
+table.ed .money{text-align:right;font-variant-numeric:tabular-nums}
+table.ed td.pct{text-align:right;padding-top:10px;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+table.ed td.act{white-space:nowrap;text-align:right;padding-top:5px}
+table.ed td.act .iconb{padding:3px 5px}
+tr.det td{background:#F8F5F0}
+.detgrid{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px;padding:8px 6px 10px}
+.detgrid label{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.detgrid .span3{grid-column:1/-1}
+.detgrid textarea{width:100%;resize:none;overflow:hidden;border:1px solid #D9D2C5;border-radius:6px;padding:6px 8px;line-height:1.4;min-height:34px;font-size:13px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px;text-transform:none;letter-spacing:0;font-size:12px}
+tr.det input,tr.det textarea{background:#fff!important;border-color:var(--line2)!important;margin-top:3px}
+.cat-f{padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.addcat{display:block;width:100%;border:1.5px dashed var(--line);background:transparent;border-radius:14px;padding:16px;cursor:pointer;color:var(--ink2);margin:16px 0 60px}
+.addcat:hover{border-color:var(--brass);color:var(--brass)}
+.ro .edit-only{display:none!important}
+.ro table.ed input,.ro table.ed textarea,.ro table.ed select{pointer-events:none}
+
+/* home list */
+table.list{width:100%;border-collapse:collapse}
+table.list th{font:500 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+table.list td{padding:12px 8px;border-bottom:1px solid var(--line2)}
+table.list td.nm{font:600 18px var(--serif)}
+table.list td.nm small{display:block;font:12px var(--sans);color:var(--ink3)}
+.empty{color:var(--ink3);padding:24px 8px;text-align:center}
+.gate{max-width:460px;margin:56px auto 20px;padding:30px 32px}
+.gate h2{font-size:30px}
+.gate-f{display:flex;flex-direction:column;gap:14px}
+.pinbox{font-size:24px!important;letter-spacing:.5em;text-align:center;padding:10px!important}
+.remember{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2)}
+.remember span{color:var(--ink3);font-size:12px}
+.gate-act{display:flex;justify-content:flex-end;align-items:center;gap:12px}
+.msg{color:var(--warn);font-size:13px;flex:1}
+
+dialog{border:1px solid var(--line);border-radius:14px;padding:24px;background:var(--paper);max-width:420px;width:92vw}
+dialog::backdrop{background:rgba(36,35,31,.35)}
+dialog h3{font:600 22px var(--serif);margin:0 0 6px}
+dialog p{color:var(--ink2);margin:0 0 16px;font-size:13px}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+dialog .f{margin-bottom:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:10px;font-size:13px;z-index:99;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+
+/* ================= DECK ================= */
+#deck{position:fixed;inset:0;background:#2A2925;z-index:50;display:flex;flex-direction:column}
+#deck[hidden]{display:none}
+.dbar{display:flex;align-items:center;gap:10px;padding:10px 16px;color:#D9D4CA;font-size:13px}
+.dbar .btn{background:#3A3833;border-color:#4A4740;color:#EDE8DF}
+.dbar .btn:hover{border-color:#8C877D}
+.dbar label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.dbar .sp{flex:1}
+.stage{flex:1;position:relative;overflow:hidden}
+.slide{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:var(--paper);transform-origin:center center;overflow:hidden;display:none;padding:56px 72px 0;color:var(--ink)}
+.slide.on{display:block}
+.s-head,.s-foot{position:absolute;left:72px;right:72px;display:flex;justify-content:space-between;font:600 10px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ink3)}
+.s-head{top:30px}.s-foot{bottom:28px;font-weight:500;letter-spacing:.12em}
+.s-head::after{content:"";position:absolute;left:0;right:0;top:18px;border-top:1px solid var(--line)}
+.eyebrow{font:600 11px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--brass)}
+.s-title{font:600 44px/1.05 var(--serif);margin:8px 0 0}
+.s-row{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-top:20px}
+.s-body{position:absolute;left:72px;right:72px;top:178px;bottom:74px}
+/* cover */
+.cover{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;padding-bottom:56px}
+.cover .t{font:600 78px/1 var(--serif);margin:18px 0 10px;max-width:1000px}
+.cover .rule{width:64px;border-top:1px solid var(--brass);margin:26px auto}
+.cover .meta3{display:grid;grid-template-columns:repeat(3,260px);gap:0;margin-top:8px}
+.cover .meta3 div{padding:0 18px;border-left:1px solid var(--line)}
+.cover .meta3 div:first-child{border-left:0}
+.cover .meta3 small{display:block;font:600 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.cover .meta3 span{font:500 17px/1.3 var(--serif)}
+.cover .big{font:600 40px/1 var(--serif);margin-top:30px;font-variant-numeric:tabular-nums}
+.cover .bigl{font:600 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);margin-top:8px}
+/* deck kpis */
+.dk{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.dk div{border-top:2px solid var(--ink);padding-top:14px}
+.dk small{font:600 10px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink3)}
+.dk b{display:block;font:600 34px/1.1 var(--serif);margin-top:8px;font-variant-numeric:tabular-nums}
+.dk em{font-style:normal;font-size:12px;color:var(--ink3)}
+.dsec{font:600 10px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);margin:0 0 12px}
+.dstack{display:flex;gap:2px;height:18px}
+.dstack i{height:100%}
+.dstack i:first-child{border-radius:4px 0 0 4px}.dstack i:last-child{border-radius:0 4px 4px 0}.dstack i:only-child{border-radius:4px}
+.dlab{display:flex;gap:2px;margin-top:10px}
+.dlab div{min-width:0;font-size:12px;color:var(--ink2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dlab b{display:block;font:600 18px var(--serif);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.statl{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.statl b{font-variant-numeric:tabular-nums}
+/* bar list */
+.bars{display:grid;gap:0 56px}
+.bar{display:grid;grid-template-columns:var(--lw,190px) 1fr 86px 52px;gap:12px;align-items:center;height:var(--rh,34px);font-size:13px;border-bottom:1px solid var(--line2)}
+.bar .n{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:flex;align-items:center;gap:8px}
+.bar .n .dot{flex:none}
+.bar .tr{height:10px;position:relative}
+.bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;min-width:2px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.bar .p{text-align:right;color:var(--ink3);font-variant-numeric:tabular-nums;font-size:12px}
+.bar.muted .n,.bar.muted .v{color:var(--ink3)}
+.plist{align-self:center}
+.pl{display:grid;grid-template-columns:14px 1fr 86px 58px;gap:12px;align-items:center;height:var(--rh,36px);border-bottom:1px solid var(--line2);font-size:14px}
+.pl .sw{width:12px;height:12px;border-radius:3px}
+.pl .n{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pl .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.pl .p{text-align:right;color:var(--ink3);font-size:12px;font-variant-numeric:tabular-nums}
+.pl.muted .n,.pl.muted .v{color:var(--ink2);font-weight:400}
+/* detail table */
+table.dt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+table.dt th{font:600 9.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:0 8px 10px;border-bottom:1.5px solid var(--ink)}
+table.dt td{padding:9px 8px;border-bottom:1px solid var(--line2);vertical-align:top;line-height:1.35}
+table.dt td .cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+table.dt .r{text-align:right;font-variant-numeric:tabular-nums}
+table.dt .mut{color:var(--ink3)}
+table.dt tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
+.subv{text-align:right}
+.subv b{display:block;font:600 34px/1 var(--serif);font-variant-numeric:tabular-nums}
+.subv span{font-size:12px;color:var(--ink3)}
+.closing{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.closing p{font:400 20px/1.5 var(--serif);white-space:pre-wrap;margin:0}
+.kop{position:absolute;left:72px;right:72px;bottom:70px;text-align:center;font-size:12px;color:var(--ink2);line-height:1.8}
+.kop b{display:block;font:600 22px var(--serif);color:var(--ink);letter-spacing:.02em}
+#tip{position:fixed;z-index:70;background:var(--ink);color:var(--paper);font-size:12px;padding:6px 10px;border-radius:6px;pointer-events:none;display:none;max-width:280px}
+
+
+@media (max-width:900px){
+  .grid4,.kpis{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}
+  .top .wrap{height:auto;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+  .cat-h{flex-wrap:wrap}.cat-h .tot{min-width:0}
+}
+/* ---------- umum: cegah elemen melebar keluar layar ---------- */
+.grid4>*,.grid3>*,.kpis>*{min-width:0}
+label.f input,label.f select,label.f textarea{width:100%;min-width:0}
+.pinshow{border:1px dashed var(--line);background:#fff;border-radius:6px;padding:3px 10px;font:600 13px var(--sans);letter-spacing:.12em;cursor:pointer;color:var(--ink2)}
+.pinshow.on{border-style:solid;border-color:var(--brass);color:var(--ink)}
+table.ed tr[hidden]{display:none!important}
+
+/* ---------- tampilan HP ---------- */
+@media (max-width:760px){
+  html,body{font-size:15px;overflow-x:hidden}
+  .wrap{padding:0 12px}
+  .top .wrap{gap:8px 10px}
+  .top h1{font-size:19px;flex:1 1 calc(100% - 140px)}
+  .tools{width:100%;justify-content:flex-end}
+  .tools .btn{padding:8px 12px}
+  .card{padding:16px;border-radius:12px;margin:14px 0}
+  .kpis{gap:10px;margin-top:14px}
+  .kpi{padding:12px 14px}
+  .kpi .v,.kpi input.v{font-size:21px}
+  .kpi .s{font-size:11.5px}
+  .grid4{grid-template-columns:1fr;gap:12px}
+  .span2,.span4{grid-column:auto}
+  .howto{font-size:12.5px;padding:12px 14px;gap:6px}
+  .howto>span:nth-child(2){display:none}
+  /* judul kategori: nama di baris pertama, total di baris kedua */
+  .cat-h{display:grid;grid-template-columns:22px 1fr auto;gap:6px 8px;padding:12px}
+  .cat-h .idx{display:none}
+  .cat-h input.cname{grid-column:2/4;font-size:19px;min-width:0}
+  .cat-h .dot{display:none}
+  .cat-h select{grid-column:2;justify-self:start}
+  .cat-h .tot{grid-column:3;text-align:right;min-width:0}
+  .cat-h .edit-only{grid-column:2/4;justify-self:end}
+  /* tabel → kartu per item */
+  .tbl-wrap{overflow:visible}
+  table.ed,table.ed tbody{display:block;min-width:0;width:100%}
+  table.ed colgroup,table.ed thead{display:none}
+  table.ed tr[data-id]{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 12px;border-bottom:1px solid var(--line);position:relative}
+  table.ed tr[data-id] td{display:block;border:0;padding:0;background:none!important}
+  table.ed td[data-l]::before{content:attr(data-l);display:block;font:600 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+  table.ed td.no{position:absolute;top:14px;left:12px;padding:0;font-weight:600;color:var(--brass)}
+  table.ed td.no::before{content:"Item "}
+  table.ed td.c-item,table.ed td.c-spec{grid-column:1/-1}
+  table.ed tr[data-id] td.c-item{padding-top:26px}
+  table.ed td.pct{text-align:left;padding-top:0;font-size:14px;color:var(--ink)}
+  table.ed td.act{grid-column:2;text-align:right;align-self:end}
+  table.ed td.act .iconb{padding:6px 9px;font-size:15px}
+  table.ed input,table.ed textarea,table.ed select{font-size:16px;min-height:40px}
+  tr.det{display:block}
+  tr.det td{display:block;padding:0 12px 14px}
+  tr.det td:first-child{display:none}
+  .detgrid{grid-template-columns:1fr;padding:12px;border-radius:10px;background:#F3EEE5}
+  .detgrid textarea{font-size:16px}
+  .cat-f{padding:12px}
+  .gate{margin:24px auto;padding:22px 18px}
+  table.list thead{display:none}
+  table.list tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line2)}
+  table.list td{padding:0;border:0}
+  table.list td.nm{grid-column:1/-1}
+  table.list td[data-l]::before{content:attr(data-l);display:block;font:600 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:2px}
+  table.list td:last-child{grid-column:1/-1;text-align:left!important}
+  .dbar{flex-wrap:wrap;gap:6px}
+  .dbar label{font-size:12px}
+}
+
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{background:#fff}
+  body>*:not(#deck){display:none!important}
+  #deck{position:static;background:#fff;display:block}
+  .dbar{display:none}
+  .stage{overflow:visible}
+  .slide{position:relative!important;left:0!important;top:0!important;transform:none!important;display:block!important;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" id="topbar"></div></header>
+<main class="wrap" id="app"></main>
+<div id="deck" hidden></div>
+<div id="tip"></div>
+<div class="toast" id="toast"></div>
+<datalist id="dl-vendor"></datalist>
+
+<dialog id="dlgPin">
+  <form method="dialog" id="pinForm">
+    <h3>Masuk untuk edit</h3>
+    <p>Masukkan nama Anda dan PIN project ini. Tanpa PIN, halaman hanya bisa dilihat.</p>
+    <label class="f">Nama Anda<input name="by" required autocomplete="name"></label>
+    <label class="f">PIN project<input name="pin" type="password" required inputmode="numeric" autocomplete="off"></label>
+    <label style="font-size:13px;display:flex;gap:8px;align-items:center"><input type="checkbox" name="remember" checked> Ingat di perangkat ini</label>
+    <div class="row"><button class="btn" value="cancel" formnovalidate>Hanya lihat</button><button class="btn pri" value="ok">Masuk</button></div>
+  </form>
+</dialog>
+<dialog id="dlgChg">
+  <form method="dialog" id="chgForm">
+    <h3>Ganti PIN project</h3>
+    <p>PIN baru harus 6 angka dan belum dipakai project lain. Beritahu PIC lain di project ini setelah diganti.</p>
+    <label class="f">PIN lama<input name="old" type="password" required inputmode="numeric" autocomplete="off"></label>
+    <label class="f">PIN baru (6 angka)<input name="n1" type="password" required inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="new-password"></label>
+    <label class="f">Ulangi PIN baru<input name="n2" type="password" required inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="new-password"></label>
+    <div id="chgMsg" style="color:var(--warn);font-size:13px;min-height:18px"></div>
+    <div class="row"><button class="btn" value="cancel" formnovalidate>Batal</button><button class="btn pri" value="ok">Simpan PIN</button></div>
+  </form>
+</dialog>
+<input type="file" id="fileImport" accept=".json,application/json" hidden>
+
+<script>
+/* =====================================================================
+   KONFIGURASI — tempel URL Web App Apps Script (berakhiran /exec) di sini.
+   Kosongkan = mode lokal (data hanya tersimpan di browser ini, untuk uji coba).
+   ===================================================================== */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbxHmKhYxui-V8gHyIuFGZNtzBkK-rVFb-khAUUrkb_0mdmYJWJ2l6Lj22peidYBSNTE7Q/exec',
+  STUDIO: 'Cowema Studio Arsitektur',
+  KOP: 'Kebun Jeruk, Jakarta Barat, ID · www.cowemastudio.co.id · project@cowemastudio.co.id · 021-5632865',
+  AUTOSAVE_MS: 1500,
+};
+
+const TEMPLATE = [{"name":"Arsitektur – Fasad","disc":"Arsitektur","items":["Finishing Batu Alam Marmer - Dinding","Finishing Batu Alam Kulit Granit / Kulit Andesit","Finishing Cat Tekstur - Dinding","Finishing Batu Alam Granit / Marmer - Lantai","Neoscape Tiles - Lantai","Homogeneous Tile - Lantai dan Dinding Area Service","Pintu dan Jendela Aluminium","Pekerjaan Kayu Arsitektur-Exterior","Pekerjaan Besi Arsitektur-Exterior","Kaca dan Rangka Skylight","Kolam Renang"]},{"name":"Struktur & Pekerjaan Sipil","disc":"Arsitektur","items":["Pondasi & struktur bawah","Struktur atas (kolom, balok, plat)","Dinding & plesteran","Atap & waterproofing"]},{"name":"Lanskap","disc":"Lanskap","items":["Hardscape","Softscape / tanaman","Irigasi & lampu taman"]},{"name":"Lantai Interior","disc":"Interior","items":["LANTAI MARMER INTERIOR","Marmer moon creme sebagai general floor","Marmer border/threshold","Marmer kamar mandi","Pemasangan marmer","Lantai kayu parket di kamar","Lantai kayu parket di kamar anak dan guest","Lantai kayu parket di walk-in-closet","Lantai kayu parket di gym","Lantai kayu parket di mancave","Lantai kayu parket di library","Plint, Kongliong architrave kayu solid","Plint, Kongliong architrave dengan marmer","Service area (laundry & storage)","Parket tangga solid"]},{"name":"Dinding","disc":"Interior","items":["Wallpaper General","Wallpaper Accent","Wall panel Duco","Wall Panel Veneer / Kayu Solid","Special paint wall","Simple paint interior","Plint, Kongliong architrave kayu solid","Plint, Kongliong architrave dengan marmer","Fabric Accent (include di Furniture specialist)","Backsplah service"]},{"name":"Plafond","disc":"Interior","items":["Plafon dg panel sheet include cornice","Plafond panel sheet 12 mm","Profile moulding Cornice","Plafond kayu","Plafon dg barisol"]},{"name":"Bathroom","disc":"Interior","items":["Sanitary selection (Toto)","Dinding Bathroom","Marmer general","Special paint","Lantai Bathroom","Border, Marmer aksen","Plafond Bathroom","Cornice, Panel sheet","Moulding panel sheet","Area basah anti jamur (kombinasi Jayaboard dan GRC)","Rangka 0,7mm 60x60","Shower Screen , Bar stainless dan Aksesoriesnya","Mirror Bathroom, Pedestal Washtafel"]},{"name":"Loose Furniture","disc":"Interior","items":["Dining table","Dining chair","Sofa","Meja kerja","Arm chair","Bar stool","Console","Side table","Coffee table","Working chair","Vanity chair","Vanity table","Bench","Ranjang maid","Simple table utk maid","Kursi maid","Ranjang sopir","Tempat duduk sopir","Outdoor furniture","Ranjang Divan","Matras","Ceiling Fan","Artwork Interior"]},{"name":"Fix Furniture","disc":"Interior","items":["Pantry & Kitchen","Wet Kitchen Cabinet","Wet Kitchen Backsplash","Wet Kitchen Top Table","Pantry Cabinet","Pantry Backsplash","Pantry Top Table","Mini Pantry Cabinet","Mini Pantry Backsplash","Mini Pantry Top Table","Master BR, Kids BR#1 & #2, Bedroom #1","Wall panel","Display cabinet","Walk in closet","Window system","General Living","Display cabinet","Library","Wall panel","Window system","Master BR, Kids BR#1 & #2, Bathroom #1","Cabinet","Area Service","Storage janitor","Storage lemari garasi","Landry area","Cabinet untuk area service"]},{"name":"Mekanikal & Elektrikal (ME)","disc":"Interior","items":["Lighting Supply","Stop kontak & saklar dan smart system,","CCTV","Internet","Security system","Gas HOB + gas system","Motorize system untuk gate","AC system (ducting + split wall)","Pembuangan / jalur exhaust Bathroom","Pompa filter, etc","Stabilizer dan Genset","Kontraktor Listrik"]},{"name":"Special Construction","disc":"Interior","items":["Dinding acoustic","Ceiling acoustic","Floor acoustic","Lift","Custom interior lift"]},{"name":"Specialist","disc":"Interior","items":["Lighting Consultant","Gym","Equipment","Pool System","Tiles (Pool)","Balancing tank, etc","Railing Tangga Utama","Hand railing tangga utama"]},{"name":"Pintu Interior","disc":"Interior","items":["Pintu Solid Kayu","Pintu Kaca","Architrave/ Kongliong","Pintu Utama","Handle Pintu Utama","Shutter Dining dan Library","Pintu Alumunium"]},{"name":"Lampu Dekoratif","disc":"Interior","items":["Interior (Lampu Dekoratif)","Arsitektur (Lampu Dekoratif)"]},{"name":"Fitting & Hardware","disc":"Interior","items":["Door Handles","Mortise dan Lock case","Engsel dan Fitting","Rell Sliding pintu Garasi  dan Pivot di Pintu Utama","Accessories cabinet built in","Hardware cabinet built in"]},{"name":"Window Fashion","disc":"Interior","items":["Blind ,Gordyn Vitrage, Wooden Blinds, Kawat nyamuk"]},{"name":"Appliances","disc":"Interior","items":["Appliances all cooling (Fridge & Freezer)","Appliances all cooking items (Hob, microwave, oven, hood, dishwasher, water dispenser)","Appliances Wet Kitchen","TV on general and bedroom (master, guest bedroom, mancave)","Audio","Appliances Laundry/Service Area"]}];
+const DISC = { Arsitektur: 'var(--d-ars)', Interior: 'var(--d-int)', Lanskap: 'var(--d-lan)', Lainnya: 'var(--d-oth)' };
+const DISC_ORDER = ['Arsitektur', 'Interior', 'Lanskap', 'Lainnya'];
+const TAHAP = ['', 'Desain', 'Skematik', 'Drawing Detail', 'Penawaran', 'Negosiasi', 'Deal / PO', 'Produksi', 'Terpasang'];
+const LS = 'csa-budget:';
+
+/* ---------------- utils ---------------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+const fmtNum = n => Math.round(n || 0).toLocaleString('id-ID');
+const fmtRp = n => 'Rp ' + fmtNum(n);
+function fmtShort(n) {
+  n = n || 0; const a = Math.abs(n);
+  if (a >= 1e12) return (n / 1e12).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' T';
+  if (a >= 1e9) return (n / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' M';
+  if (a >= 1e6) return (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt';
+  return fmtNum(n);
+}
+const pct = (v, b) => b ? (v / b * 100) : 0;
+const fmtPct = p => (p >= 10 ? p.toFixed(1) : p.toFixed(2)).replace('.', ',') + '%';
+function parseRp(s) {
+  s = String(s || '').toLowerCase().replace(/rp|\s/g, '');
+  if (!s) return 0;
+  let m = 1;
+  const suf = [[/(miliar|milyar|m|b)$/, 1e9], [/(juta|jt)$/, 1e6], [/(ribu|rb|k)$/, 1e3]];
+  for (const [re, v] of suf) if (re.test(s)) { m = v; s = s.replace(re, ''); break; }
+  if (m > 1) return Math.round(parseFloat(s.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) * m) || 0;
+  return parseInt(s.replace(/[^\d-]/g, ''), 10) || 0;
+}
+/* Titik ribuan otomatis saat mengetik (5000000 → 5.000.000). Singkatan seperti "1,5 M" / "750jt" dibiarkan. */
+function liveDots(t) {
+  const v = t.value; if (/[^\d.\s]/.test(v)) return;
+  const pos = t.selectionStart ?? v.length, right = v.slice(pos).replace(/\D/g, '').length;
+  const d = v.replace(/\D/g, '').replace(/^0+(?=\d)/, ''); const f = d ? BigInt(d).toLocaleString('id-ID') : '';
+  if (f === v) return;
+  t.value = f; let i = f.length, c = 0; while (i > 0 && c < right) { i--; if (/\d/.test(f[i])) c++; }
+  try { t.setSelectionRange(i, i); } catch (e) {}
+}
+function toast(msg, ms = 2400) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), ms); }
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+const lsGet = (k, d) => { try { const v = localStorage.getItem(LS + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (e) {} };
+
+/* Aturan PIN (dicek juga di server): tepat 6 angka, tidak berurutan/sama semua, tidak dipakai project lain. */
+function pinRule(pin, exceptId) {
+  pin = String(pin || '');
+  if (!/^\d{6}$/.test(pin)) return 'PIN harus tepat 6 angka.';
+  if (/^(\d)\1{5}$/.test(pin) || '0123456789'.includes(pin) || '9876543210'.includes(pin)) return 'PIN terlalu mudah ditebak (angka sama / berurutan). Pilih yang lain.';
+  if (!REMOTE) { const pins = lsGet('pins', {}); if (Object.entries(pins).some(([id, p]) => id !== exceptId && p === pin)) return 'PIN ini tidak bisa dipakai. Pilih 6 angka lain.'; }
+  return '';
+}
+
+/* ---------------- storage: Google Sheet (remote) atau lokal ---------------- */
+const REMOTE = !!CONFIG.API_URL;
+const Store = REMOTE ? {
+  async get(params) { const r = await fetch(CONFIG.API_URL + '?' + new URLSearchParams(params)); return r.json(); },
+  async post(body) { const r = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); return r.json(); },
+  login(pin) { return this.post({ action: 'login', pin }); },
+  list(pin) { return this.post({ action: 'list', pin }).then(r => r.projects || []); },
+  load(id, pin) { return this.post({ action: 'load', p: id, pin }); },
+  view(token) { return this.post({ action: 'view', token }); },
+  viewLink(p, pin, reset) { return this.post({ action: 'viewlink', p, pin, reset: !!reset }); },
+  create(b) { return this.post(Object.assign({ action: 'create' }, b)); },
+  save(b) { return this.post(Object.assign({ action: 'save' }, b)); },
+  checkPin(p, pin) { return this.post({ action: 'checkpin', p, pin }); },
+  changePin(p, pin, newPin) { return this.post({ action: 'changepin', p, pin, newPin }); },
+} : {
+  async login(pin) { const pins = lsGet('pins', {}); const id = Object.keys(pins).find(k => pins[k] === pin); return id ? { ok: true, id } : pin === 'admin-lokal' ? { ok: true, admin: true, projects: lsGet('index', []) } : { ok: false, error: 'PIN tidak dikenal.' }; },
+  async list() { const pins = lsGet('pins', {}); return lsGet('index', []).map(p => Object.assign({}, p, { pin: pins[p.id] || '' })); },
+  async view(token) { const t = lsGet('views', {}); const id = Object.keys(t).find(k => t[k] === token); if (!id) return { ok: false, error: 'Link presentasi tidak valid' }; const d = await this.load(id); d.rows.forEach(r => { r.kontak = r.telp = r.link = r.note = ''; }); d.view = true; return d; },
+  async viewLink(p, pin, reset) { const t = lsGet('views', {}); if (!t[p] || reset) t[p] = uid('v') + uid(''); lsSet('views', t); return { ok: true, token: t[p] }; },
+  async load(id) { const d = lsGet('p:' + id, null); return d ? Object.assign({ ok: true }, d) : { ok: false, error: 'Project tidak ditemukan di browser ini' }; },
+  async create(b) {
+    const id = slug(b.id || b.meta.name); const idx = lsGet('index', []);
+    if (!id) return { ok: false, error: 'ID project kosong' };
+    if (idx.some(p => p.id === id)) return { ok: false, error: 'ID "' + id + '" sudah dipakai' };
+    const pe = pinRule(b.pin, id); if (pe) return { ok: false, error: pe };
+    const pins = lsGet('pins', {}); pins[id] = b.pin; lsSet('pins', pins);
+    const now = new Date().toISOString();
+    lsSet('p:' + id, { id, meta: b.meta, cats: b.cats || [], rows: (b.rows || []).map(r => Object.assign(r, { upd: now, by: b.by })), version: 1 });
+    idx.push({ id, name: b.meta.name, lokasi: b.meta.lokasi, klien: b.meta.klien, picArs: b.meta.picArs, picInt: b.meta.picInt, updated: now, by: b.by });
+    lsSet('index', idx); return { ok: true, id };
+  },
+  async save(b) {
+    const d = lsGet('p:' + b.p, null); if (!d) return { ok: false, error: 'Project hilang' };
+    const now = new Date().toISOString();
+    if (b.meta) d.meta = Object.assign(d.meta, b.meta);
+    if (b.cats) d.cats = b.cats;
+    const map = Object.fromEntries(d.rows.map(r => [r.id, r]));
+    (b.deletes || []).forEach(id => delete map[id]);
+    (b.upserts || []).forEach(r => { map[r.id] = Object.assign({}, r, { upd: now, by: b.by }); });
+    const ids = new Set(d.cats.map(c => c.id));
+    d.rows = Object.values(map).filter(r => ids.has(r.cat)); d.version++;
+    lsSet('p:' + b.p, d);
+    const idx = lsGet('index', []); const it = idx.find(p => p.id === b.p);
+    if (it) Object.assign(it, { name: d.meta.name, lokasi: d.meta.lokasi, klien: d.meta.klien, picArs: d.meta.picArs, picInt: d.meta.picInt, updated: now, by: b.by });
+    lsSet('index', idx);
+    return Object.assign({ ok: true, saved: now }, JSON.parse(JSON.stringify(d)));
+  },
+  async checkPin(p, pin) { const pins = lsGet('pins', {}); return pins[p] === undefined || pins[p] === pin ? { ok: true } : { ok: false, error: 'PIN salah' }; },
+  async changePin(p, pin, newPin) {
+    const pins = lsGet('pins', {}); if (pins[p] !== undefined && pins[p] !== pin) return { ok: false, error: 'PIN lama salah' };
+    const e = pinRule(newPin, p); if (e) return { ok: false, error: e }; pins[p] = newPin; lsSet('pins', pins); return { ok: true }; },
+};
+
+/* ---------------- state ---------------- */
+const Q = new URLSearchParams(location.search);
+const PID = slug(Q.get('p') || '');
+let S = null;                       // {id, meta, cats, rows, version}
+let canEdit = false, who = lsGet('name', ''), pin = '';
+const VTOKEN = Q.get('v') || '';
+const adminPin = () => sessionStorage.getItem(LS + 'admin') || '';
+const dirty = { rows: new Set(), del: new Set(), meta: false, cats: false };
+let saving = false, saveAgain = false, saveTimer = null, closedCats = new Set(lsGet('closed:' + PID, []));
+
+function getPin() { return sessionStorage.getItem(LS + 'pin:' + PID) || lsGet('pin:' + PID, ''); }
+function setPin(p, remember) { sessionStorage.setItem(LS + 'pin:' + PID, p); if (remember) lsSet('pin:' + PID, p); }
+function clearPin() { sessionStorage.removeItem(LS + 'pin:' + PID); localStorage.removeItem(LS + 'pin:' + PID); }
+
+/* ---------------- calculations ---------------- */
+function calc() {
+  const total = S.rows.reduce((s, r) => s + (+r.budget || 0), 0);
+  const offer = S.rows.reduce((s, r) => s + (+r.offer || 0), 0);
+  const bk = +S.meta.budget || 0;
+  const base = bk || total;
+  const byCat = {}, byDisc = {}, byVendor = {};
+  S.cats.forEach(c => byCat[c.id] = { sum: 0, offer: 0, n: 0 });
+  S.rows.forEach(r => {
+    const c = S.cats.find(x => x.id === r.cat); if (!c) return;
+    const b = +r.budget || 0;
+    byCat[c.id].sum += b; byCat[c.id].offer += +r.offer || 0; byCat[c.id].n++;
+    const d = DISC[c.disc] ? c.disc : 'Lainnya';
+    byDisc[d] = (byDisc[d] || 0) + b;
+    const v = (r.vendor || '').trim() || '—';
+    const key = v.toLowerCase();
+    if (!byVendor[key]) byVendor[key] = { name: v === '—' ? 'Belum ditentukan' : v, sum: 0, n: 0, none: v === '—', cats: new Set() };
+    byVendor[key].sum += b; byVendor[key].n++; byVendor[key].cats.add(c.name);
+  });
+  return { total, offer, bk, base, basis: bk ? 'dari budget klien' : 'dari total alokasi', byCat, byDisc, byVendor, diff: bk - total };
+}
+
+/* =====================================================================
+   HOME — daftar project + buat project baru
+   ===================================================================== */
+async function renderHome() {
+  document.title = 'Budget Project · ' + CONFIG.STUDIO;
+  $('#topbar').innerHTML = `<a class="brand" href="./"><b>Cowema Studio</b> · Budget Project</a><div style="flex:1"></div>
+    ${adminPin() ? `<span class="pill ok">Admin</span><button class="btn sm" id="bAdmOut">Keluar admin</button>` : `<span class="pill ${REMOTE ? 'ok' : ''}">${REMOTE ? 'Tersambung Google Sheet' : 'Mode lokal'}</span>`}`;
+  $('#bAdmOut') && ($('#bAdmOut').onclick = () => { sessionStorage.removeItem(LS + 'admin'); location.href = './'; });
+  $('#app').innerHTML = `
+    ${REMOTE ? '' : `<div class="notice"><b>Mode lokal.</b> Data hanya tersimpan di browser ini.</div>`}
+    <section class="card gate">
+      <h2>Masuk ke project</h2>
+      <p class="sub">Masukkan PIN project Anda. Setiap PIN hanya membuka satu project — data project lain tidak bisa dilihat.</p>
+      <form id="loginForm" class="gate-f">
+        <label class="f">Nama Anda<input name="by" required value="${esc(who)}" autocomplete="name"></label>
+        <label class="f">PIN project<input name="pin" type="password" required inputmode="numeric" autocomplete="off" placeholder="••••••" class="pinbox"></label>
+        <label class="remember"><input type="checkbox" name="remember"> Ingat di perangkat ini <span>(jangan dicentang di komputer bersama)</span></label>
+        <div class="gate-act"><span id="loginMsg" class="msg"></span><button class="btn pri">Masuk</button></div>
+      </form>
+    </section>
+    <div id="adminList"></div>
+    <div style="text-align:center;margin:8px 0 20px"><button class="btn" id="bNew">+ Buat project baru</button></div>
+    <section class="card" id="newCard" hidden>
+      <h2>Project Baru</h2><p class="sub">PIN 6 angka ini nanti dipakai PIC untuk masuk. Simpan baik-baik — tanpa PIN, project tidak bisa dibuka.</p>
+      <form id="newForm" class="grid4">
+        <label class="f span2">Nama project<input name="name" required placeholder="Residential – Madiun 19"></label>
+        <label class="f">ID link<input name="id" placeholder="otomatis" pattern="[a-z0-9-]+"></label>
+        <label class="f">Budget klien (Rp)<input name="budget" inputmode="numeric" placeholder="mis. 5.000.000.000"></label>
+        <label class="f span2">Lokasi<input name="lokasi"></label>
+        <label class="f span2">Klien<input name="klien"></label>
+        <label class="f">PIC Arsitek<input name="picArs"></label>
+        <label class="f">PIC Interior Designer<input name="picInt"></label>
+        <label class="f">PIN edit (6 angka)<input name="pin" type="password" required inputmode="numeric" pattern="\\d{6}" maxlength="6" autocomplete="new-password" placeholder="••••••"></label>
+        <label class="f">Ulangi PIN<input name="pin2" type="password" required inputmode="numeric" pattern="\\d{6}" maxlength="6" autocomplete="new-password" placeholder="••••••"></label>
+        <label class="f span2">Nama Anda<input name="by" required value="${esc(who)}"></label>
+        <label class="f span2">Mulai dari
+          <select name="start"><option value="tpl">Template kategori &amp; item standar CSA</option><option value="cat">Template kategori saja</option><option value="empty">Kosong</option><option value="json">Impor file .json (ekspor dari app ini)</option></select></label>
+        <label class="f span2" id="jsonWrap" hidden>File .json<input type="file" name="file" accept=".json"></label>
+        <div class="span4" style="display:flex;justify-content:flex-end;gap:10px;align-items:center"><span id="newMsg" class="msg"></span><button class="btn pri">Buat project</button></div>
+      </form>
+    </section>`;
+  /* --- login dengan PIN --- */
+  const lf = $('#loginForm');
+  lf.addEventListener('submit', async e => {
+    e.preventDefault(); const fd = Object.fromEntries(new FormData(lf)); $('#loginMsg').textContent = 'Memeriksa…';
+    const r = await Store.login(fd.pin.trim()).catch(err => ({ ok: false, error: 'Tidak bisa terhubung: ' + err.message }));
+    if (!r.ok) { $('#loginMsg').textContent = r.error || 'PIN salah'; lf.pin.select(); return; }
+    who = fd.by.trim(); lsSet('name', who);
+    if (r.admin) { sessionStorage.setItem(LS + 'admin', fd.pin.trim()); renderHome(); return; }
+    sessionStorage.setItem(LS + 'pin:' + r.id, fd.pin.trim()); if (fd.remember) lsSet('pin:' + r.id, fd.pin.trim());
+    location.href = '?p=' + encodeURIComponent(r.id);
+  });
+  /* --- daftar project: hanya untuk admin --- */
+  if (adminPin()) {
+    $('.gate').hidden = true;
+    const list = await Store.list(adminPin()).catch(() => []);
+    $('#adminList').innerHTML = `<section class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+        <div><h2>Semua Project</h2><p class="sub">Hanya terlihat dengan kode admin.</p></div>
+        <label class="f" style="min-width:240px">Cari project / PIC<input id="q" placeholder="mis. Madiun, Rani…"></label></div>
+      <div style="overflow-x:auto"><table class="list"><thead><tr><th>Project</th><th>PIC Arsitek</th><th>PIC Interior</th><th>PIN</th><th>Terakhir diubah</th><th></th></tr></thead><tbody id="plist"></tbody></table></div></section>`;
+    const draw = () => {
+      const q = ($('#q').value || '').toLowerCase();
+      const L = list.filter(p => !q || [p.name, p.lokasi, p.klien, p.picArs, p.picInt].join(' ').toLowerCase().includes(q)).sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
+      $('#plist').innerHTML = L.length ? L.map(p => `<tr>
+        <td class="nm">${esc(p.name)}<small>${esc([p.lokasi, p.klien].filter(Boolean).join(' · ') || p.id)}</small></td>
+        <td data-l="PIC Arsitek">${esc(p.picArs || '—')}</td><td data-l="PIC Interior">${esc(p.picInt || '—')}</td>
+        <td data-l="PIN">${p.pin ? `<button class="pinshow" data-pin="${esc(p.pin)}" title="Klik untuk lihat / sembunyikan">••••••</button>` : `<span style="color:var(--ink3);font-size:12px" title="Project dibuat sebelum fitur ini. Buka project → Data ▾ → Ganti PIN (PIN lama = kode admin) agar PIN tercatat.">belum tercatat</span>`}</td>
+        <td style="color:var(--ink3);font-size:13px">${p.updated ? new Date(p.updated).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '—'}${p.by ? '<br>' + esc(p.by) : ''}</td>
+        <td style="text-align:right"><a class="btn sm" href="?p=${encodeURIComponent(p.id)}" data-adm="${esc(p.id)}">Buka</a></td></tr>`).join('') : `<tr><td colspan="6" class="empty">Belum ada project.</td></tr>`;
+      $$('[data-adm]').forEach(a => a.onclick = () => sessionStorage.setItem(LS + 'pin:' + a.dataset.adm, adminPin()));
+      $$('.pinshow').forEach(b => b.onclick = () => { const on = b.textContent === b.dataset.pin; b.textContent = on ? '••••••' : b.dataset.pin; b.classList.toggle('on', !on); });
+    };
+    $('#q').addEventListener('input', draw); draw();
+  }
+  /* --- project baru --- */
+  $('#bNew').onclick = () => { $('#newCard').hidden = false; $('#newCard').scrollIntoView({ behavior: 'smooth' }); $('#newForm').name.focus(); };
+  const f = $('#newForm');
+  f.budget.addEventListener('input', () => liveDots(f.budget));
+  f.name.addEventListener('input', () => f.id.placeholder = slug(f.name.value) || 'otomatis');
+  f.start.addEventListener('change', () => $('#jsonWrap').hidden = f.start.value !== 'json');
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); $('#newMsg').textContent = '';
+    const fd = Object.fromEntries(new FormData(f));
+    let cats = [], rows = [], meta = { name: fd.name, lokasi: fd.lokasi, klien: fd.klien, picArs: fd.picArs, picInt: fd.picInt, fase: '', budget: parseRp(fd.budget), catatan: '' };
+    if (fd.start === 'tpl' || fd.start === 'cat') ({ cats, rows } = fromTemplate(fd.start === 'tpl'));
+    if (fd.start === 'json') {
+      const file = f.file.files[0]; if (!file) { $('#newMsg').textContent = 'Pilih file .json dulu'; return; }
+      try { const d = normalizeImport(JSON.parse(await file.text())); cats = d.cats; rows = d.rows;
+        meta = Object.assign({}, d.meta, Object.fromEntries(Object.entries(meta).filter(([k, v]) => v))); }
+      catch (err) { $('#newMsg').textContent = 'File tidak valid: ' + err.message; return; }
+    }
+    if (fd.pin !== fd.pin2) { $('#newMsg').textContent = 'Kedua PIN tidak sama.'; return; }
+    const pe = pinRule(fd.pin); if (pe) { $('#newMsg').textContent = pe; return; }
+    who = fd.by; lsSet('name', who);
+    const btn = f.querySelector('button.pri'); btn.disabled = true; btn.textContent = 'Membuat…';
+    try {
+      const res = await Store.create({ id: fd.id || slug(fd.name), meta, cats, rows, pin: fd.pin, by: fd.by });
+      if (!res.ok) throw new Error(res.error);
+      sessionStorage.setItem(LS + 'pin:' + res.id, fd.pin);
+      location.href = '?p=' + encodeURIComponent(res.id);
+    } catch (err) { $('#newMsg').textContent = err.message; btn.disabled = false; btn.textContent = 'Buat project'; }
+  });
+}
+
+/* Layar PIN saat membuka link ?p=... tanpa PIN yang valid — data belum dimuat sama sekali. */
+function renderGate(msg) {
+  $('#topbar').innerHTML = `<a class="brand" href="./">← <b>CSA</b> · Budget Project</a>`;
+  $('#app').innerHTML = `<section class="card gate"><h2>PIN diperlukan</h2>
+    <p class="sub">Project ini terkunci. Masukkan PIN project untuk melihat dan mengedit angka anggaran.</p>
+    <form id="gateForm" class="gate-f">
+      <label class="f">Nama Anda<input name="by" required value="${esc(who)}" autocomplete="name"></label>
+      <label class="f">PIN project<input name="pin" type="password" required inputmode="numeric" autocomplete="off" placeholder="••••••" class="pinbox"></label>
+      <label class="remember"><input type="checkbox" name="remember"> Ingat di perangkat ini <span>(jangan dicentang di komputer bersama)</span></label>
+      <div class="gate-act"><span id="gateMsg" class="msg">${esc(msg || '')}</span><button class="btn pri">Buka project</button></div>
+    </form></section>`;
+  const f = $('#gateForm'); f.pin.focus();
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); $('#gateMsg').textContent = 'Memeriksa…';
+    const p = f.pin.value.trim(), res = await Store.load(PID, p).catch(err => ({ ok: false, error: 'Tidak bisa terhubung: ' + err.message }));
+    if (!res.ok) { $('#gateMsg').textContent = res.error || 'PIN salah'; f.pin.select(); return; }
+    who = f.by.value.trim(); lsSet('name', who); pin = p; setPin(p, f.remember.checked);
+    openProject(res);
+  });
+}
+
+function fromTemplate(withItems) {
+  const cats = [], rows = []; let o = 0;
+  (TEMPLATE || []).forEach(t => {
+    const c = { id: uid('c'), name: t.name, disc: t.disc }; cats.push(c);
+    if (withItems) t.items.forEach(it => rows.push(blankRow(c.id, { item: it, ord: o++ })));
+  });
+  return { cats, rows };
+}
+function blankRow(cat, extra) {
+  return Object.assign({ id: uid('r'), cat, ord: 0, item: '', spec: '', vendor: '', alt: '', kontak: '', telp: '', budget: 0, offer: 0, tahap: '', note: '', link: '' }, extra || {});
+}
+function normalizeImport(d) {
+  if (!d || !Array.isArray(d.cats) || !Array.isArray(d.rows)) throw new Error('format bukan ekspor Budget Project');
+  const idmap = {};
+  const cats = d.cats.map(c => { const id = uid('c'); idmap[c.id] = id; return { id, name: String(c.name || 'Kategori'), disc: DISC[c.disc] ? c.disc : 'Lainnya' }; });
+  const rows = d.rows.filter(r => idmap[r.cat]).map((r, i) => blankRow(idmap[r.cat], {
+    ord: i, item: r.item || '', spec: r.spec || '', vendor: r.vendor || '', alt: r.alt || '', kontak: r.kontak || '', telp: String(r.telp || ''),
+    budget: +r.budget || 0, offer: +r.offer || 0, tahap: r.tahap || '', note: r.note || '', link: r.link || '' }));
+  return { meta: d.meta || {}, cats, rows };
+}
+
+/* =====================================================================
+   EDITOR
+   ===================================================================== */
+function setStatus(kind, text) { const p = $('#sync'); if (p) { p.className = 'pill ' + kind; p.textContent = text; } }
+
+function renderTop() {
+  $('#topbar').innerHTML = `<a class="brand" href="./" title="Daftar project">← <b>CSA</b></a>
+    <h1>${esc(S.meta.name || S.id)}</h1>
+    <span class="pill" id="sync">${canEdit ? 'Tersimpan' : 'Hanya lihat'}</span>
+    <div class="tools">
+      <span style="font-size:12px;color:var(--ink3)">${esc(who)}</span>
+      <button class="btn pri" id="bPresent">Presentasi</button>
+      <button class="btn" id="bMore">Data ▾</button>
+    </div>`;
+  $('#bPresent').onclick = () => openDeck();
+  if ($('#bLogin')) $('#bLogin').onclick = () => askPin(true);
+  $('#bMore').onclick = e => moreMenu(e.currentTarget);
+}
+
+function moreMenu(anchor) {
+  let m = $('#menu'); if (m) { m.remove(); return; }
+  m = document.createElement('div'); m.id = 'menu';
+  const r = anchor.getBoundingClientRect();
+  m.style.cssText = `position:fixed;top:${r.bottom + 6}px;right:${innerWidth - r.right}px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:6px;z-index:40;min-width:240px`;
+  const items = [
+    ['Ekspor .json (cadangan / duplikat)', exportJSON],
+    ['Ekspor .csv (buka di Excel)', exportCSV],
+    ['Salin link presentasi untuk klien', () => clientLink(false)],
+    ['Reset link klien (link lama tidak berlaku)', () => { if (confirm('Link presentasi lama akan berhenti berfungsi. Lanjut?')) clientLink(true); }],
+    ['Salin link project untuk PIC (tetap perlu PIN)', () => copyLink('')],
+    canEdit && ['Impor .json (ganti isi project)', () => $('#fileImport').click()],
+    canEdit && ['Muat ulang dari Sheet', () => reload(true)],
+    canEdit && ['Ganti PIN project', changePinDlg],
+    canEdit && ['Keluar (kunci project di perangkat ini)', () => { clearPin(); localStorage.removeItem(LS + 'cache:' + PID); location.href = './'; }],
+  ].filter(Boolean);
+  m.innerHTML = items.map((it, i) => `<button data-i="${i}" style="display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:6px;cursor:pointer">${it[0]}</button>`).join('');
+  m.onclick = e => { const b = e.target.closest('button'); if (b) { m.remove(); items[b.dataset.i][1](); } };
+  m.onmouseover = e => { $$('button', m).forEach(b => b.style.background = b === e.target.closest('button') ? 'var(--line2)' : 'none'); };
+  document.body.appendChild(m);
+  setTimeout(() => document.addEventListener('click', function h(ev) { if (!m.contains(ev.target) && ev.target !== anchor) { m.remove(); document.removeEventListener('click', h); } }), 0);
+}
+function copyLink(extra) {
+  const u = location.origin + location.pathname + '?p=' + encodeURIComponent(S.id) + extra;
+  navigator.clipboard?.writeText(u).then(() => toast('Link disalin: ' + u), () => prompt('Salin link ini:', u));
+}
+function copyPresentLink() { clientLink(false); }
+async function clientLink(reset) {
+  const r = await Store.viewLink(S.id, pin, reset).catch(err => ({ ok: false, error: err.message }));
+  if (!r.ok) { toast(r.error || 'Gagal membuat link'); return; }
+  const u = location.origin + location.pathname + '?v=' + r.token;
+  navigator.clipboard?.writeText(u).then(() => toast(reset ? 'Link klien baru disalin' : 'Link presentasi klien disalin'), () => prompt('Salin link ini:', u));
+}
+
+function renderEditor() {
+  const app = $('#app');
+  app.classList.toggle('ro', !canEdit);
+  const m = S.meta;
+  app.innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><div class="l">Budget klien</div><input class="v" data-m="budget" inputmode="decimal" value="${m.budget ? fmtNum(m.budget) : ''}" placeholder="mis. 5.000.000.000" ${canEdit ? '' : 'readonly'}><div class="s" id="kBk">${m.budget ? fmtShort(m.budget) : 'Belum diisi'}</div></div>
+      <div class="kpi"><div class="l">Total dialokasikan</div><div class="v" id="kTot"></div><div class="s" id="kTotS"></div></div>
+      <div class="kpi"><div class="l" id="kDiffL">Sisa budget</div><div class="v" id="kDiff"></div><div class="s" id="kDiffS"></div></div>
+      <div class="kpi"><div class="l">Total penawaran vendor</div><div class="v" id="kOff"></div><div class="s" id="kOffS"></div></div>
+    </div>
+    <div class="card" style="padding:16px 24px;margin-top:14px">
+      <div class="stack" id="dStack" style="margin-top:4px"></div><div class="legend" id="dLeg"></div>
+    </div>
+    <section class="card">
+      <div class="grid4">
+        <label class="f span2">Nama project<input data-m="name" value="${esc(m.name)}"></label>
+        <label class="f">Lokasi<input data-m="lokasi" value="${esc(m.lokasi)}"></label>
+        <label class="f">Klien<input data-m="klien" value="${esc(m.klien)}"></label>
+        <label class="f">PIC Arsitek<input data-m="picArs" value="${esc(m.picArs)}"></label>
+        <label class="f">PIC Interior Designer<input data-m="picInt" value="${esc(m.picInt)}"></label>
+        <label class="f">Fase project<input data-m="fase" value="${esc(m.fase)}" placeholder="mis. Drawing Detail"></label>
+        <label class="f">Link presentasi klien<button type="button" class="btn" onclick="clientLink(false)" style="text-align:left;color:var(--brass)">Salin link klien ↗</button></label>
+        <label class="f span4">Catatan untuk slide penutup<textarea data-m="catatan" rows="2">${esc(m.catatan)}</textarea></label>
+      </div>
+    </section>
+    <div class="howto edit-only"><span><b>Cara mengisi:</b> klik kotak putih lalu ketik — tersimpan otomatis.</span>
+      <span>Pindah kolom: <span class="k">Tab</span></span>
+      <span>Budget: ketik angka saja, titik ribuan muncul sendiri (atau <i>750jt</i>, <i>1,5 M</i>)</span>
+      <span><b>⋯</b> = kontak, telepon, link penawaran &amp; catatan (<b>●</b> = sudah ada isinya)</span>
+      <span><b>▾</b> di judul kategori = buka/tutup</span></div>
+    <div id="cats">${S.cats.map((c, i) => catHTML(c, i)).join('')}</div>
+    <button class="addcat edit-only" data-act="addcat">+ Tambah kategori pekerjaan</button>`;
+  if (!canEdit) $$('input,textarea,select', app).forEach(el => { if (el.type !== 'checkbox') el.readOnly = true; if (el.tagName === 'SELECT') el.disabled = true; });
+  $$('textarea', app).forEach(autoGrow);
+  refreshVendors(); refreshTotals();
+}
+
+function catHTML(c, i) {
+  const rows = S.rows.filter(r => r.cat === c.id).sort((a, b) => a.ord - b.ord);
+  return `<section class="cat ${closedCats.has(c.id) ? 'closed' : ''}" data-cat="${c.id}">
+    <div class="cat-h">
+      <button class="tog" data-act="toggle" title="Buka/tutup">▾</button>
+      <span class="idx">${String(i + 1).padStart(2, '0')}</span>
+      <input class="cname" data-c="name" value="${esc(c.name)}">
+      <span class="dot" style="background:${DISC[c.disc] || DISC.Lainnya}"></span>
+      <select data-c="disc">${DISC_ORDER.map(d => `<option ${d === c.disc ? 'selected' : ''}>${d}</option>`).join('')}</select>
+      <div class="tot"><b data-sub="${c.id}"></b><span data-subp="${c.id}"></span></div>
+      <span class="edit-only"><button class="iconb" data-act="catup" title="Naikkan">↑</button><button class="iconb" data-act="catdown" title="Turunkan">↓</button><button class="iconb" data-act="delcat" title="Hapus kategori">✕</button></span>
+    </div>
+    <div class="tbl-wrap"><table class="ed">
+      <colgroup><col style="width:34px"><col style="width:20%"><col style="width:15%"><col style="width:10%"><col style="width:10%"><col style="width:112px"><col style="width:120px"><col style="width:120px"><col style="width:54px"><col style="width:116px"></colgroup>
+      <thead><tr><th>#</th><th>Pekerjaan</th><th>Spesifikasi / material</th><th>Vendor terpilih</th><th>Vendor pembanding</th><th>Tahap</th><th style="text-align:right">Budget (Rp)</th><th style="text-align:right">Penawaran (Rp)</th><th style="text-align:right">%</th><th></th></tr></thead>
+      <tbody>${rows.map((r, j) => rowHTML(r, j)).join('')}</tbody>
+    </table></div>
+    <div class="cat-f"><button class="btn sm edit-only" data-act="addrow">+ Tambah item</button><span style="font-size:12px;color:var(--ink3)" data-cnt="${c.id}">${rows.length} item</span></div>
+  </section>`;
+}
+
+function rowHTML(r, j) {
+  const a = `data-r="${r.id}"`;
+  return `<tr data-id="${r.id}">
+    <td class="no">${j + 1}</td>
+    <td class="c-item" data-l="Pekerjaan"><textarea ${a} data-k="item" rows="1" placeholder="Nama pekerjaan…">${esc(r.item)}</textarea></td>
+    <td class="c-spec" data-l="Spesifikasi / material"><textarea ${a} data-k="spec" rows="1" placeholder="Material / tipe…">${esc(r.spec)}</textarea></td>
+    <td data-l="Vendor terpilih"><input ${a} data-k="vendor" list="dl-vendor" value="${esc(r.vendor)}" placeholder="Vendor…"></td>
+    <td data-l="Vendor pembanding"><input ${a} data-k="alt" value="${esc(r.alt)}" placeholder="Pembanding…"></td>
+    <td data-l="Tahap"><select ${a} data-k="tahap">${TAHAP.map(t => `<option value="${t}" ${t === r.tahap ? 'selected' : ''}>${t || '—'}</option>`).join('')}</select></td>
+    <td data-l="Budget (Rp)"><input ${a} data-k="budget" class="money" inputmode="decimal" value="${r.budget ? fmtNum(r.budget) : ''}" placeholder="0"></td>
+    <td data-l="Penawaran (Rp)"><input ${a} data-k="offer" class="money" inputmode="decimal" value="${r.offer ? fmtNum(r.offer) : ''}" placeholder="0"></td>
+    <td class="pct" data-l="Bobot" data-pct="${r.id}"></td>
+    <td class="act"><button class="iconb" data-act="detail" title="Kontak vendor, telepon, link penawaran, catatan">${r.kontak || r.telp || r.link || r.note ? '●' : '⋯'}</button><span class="edit-only"><button class="iconb" data-act="up" title="Naik">↑</button><button class="iconb" data-act="down" title="Turun">↓</button><button class="iconb" data-act="delrow" title="Hapus">✕</button></span></td>
+  </tr>
+  <tr class="det" data-det="${r.id}" hidden><td></td><td colspan="9"><div class="detgrid">
+    <label>Kontak vendor<textarea ${a} data-k="kontak" rows="1" placeholder="Nama PIC vendor (Enter = baris baru)">${esc(r.kontak)}</textarea></label>
+    <label>Telepon<textarea ${a} data-k="telp" rows="1" placeholder="0812-…">${esc(r.telp)}</textarea></label>
+    <label>Link penawaran (Dropbox / Drive)<textarea ${a} data-k="link" rows="1" placeholder="https://… (satu link per baris)">${esc(r.link)}</textarea>${linksHTML(r.link)}</label>
+    <label class="span3">Catatan<textarea ${a} data-k="note" rows="1">${esc(r.note)}</textarea></label>
+    ${r.by ? `<span class="span3" style="font-size:11px;color:var(--ink3)">Terakhir diubah ${esc(r.by)}${r.upd ? ' · ' + new Date(r.upd).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : ''}</span>` : ''}
+  </div></td></tr>`;
+}
+
+function linksHTML(s) {
+  const u = String(s || '').match(/https?:\/\/[^\s]+/g) || [];
+  return u.length ? `<span class="links">${u.map((x, i) => `<a href="${esc(x)}" target="_blank" rel="noopener">buka link ${u.length > 1 ? i + 1 : ''} ↗</a>`).join('')}</span>` : '';
+}
+function autoGrow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
+
+function refreshVendors() {
+  const v = [...new Set(S.rows.flatMap(r => [r.vendor, ...(r.alt || '').split(',')]).map(s => (s || '').trim()).filter(Boolean))].sort();
+  $('#dl-vendor').innerHTML = v.map(x => `<option value="${esc(x)}">`).join('');
+}
+
+function refreshTotals() {
+  const k = calc();
+  $('#kTot').textContent = fmtShort(k.total);
+  $('#kTotS').textContent = fmtRp(k.total) + (k.bk ? ' · ' + fmtPct(pct(k.total, k.bk)) + ' dari budget' : '');
+  const over = k.bk && k.diff < 0;
+  $('#kDiffL').textContent = over ? 'Melebihi budget' : 'Sisa budget';
+  $('#kDiff').textContent = k.bk ? fmtShort(Math.abs(k.diff)) : '—';
+  $('#kDiff').className = 'v ' + (k.bk ? (over ? 'neg' : 'pos') : '');
+  $('#kDiffS').textContent = k.bk ? fmtRp(Math.abs(k.diff)) : 'Isi budget klien dulu';
+  $('#kBk').textContent = k.bk ? fmtRp(k.bk) : 'Belum diisi';
+  $('#kOff').textContent = fmtShort(k.offer);
+  $('#kOffS').textContent = k.offer ? (k.offer > k.total ? 'Di atas alokasi ' : 'Di bawah alokasi ') + fmtShort(Math.abs(k.offer - k.total)) : 'Belum ada penawaran';
+  const parts = DISC_ORDER.filter(d => k.byDisc[d] > 0);
+  const tot = k.total || 1;
+  $('#dStack').innerHTML = parts.map(d => `<i style="flex:${k.byDisc[d]};background:${DISC[d]}" data-tip="${d}: ${fmtRp(k.byDisc[d])} (${fmtPct(pct(k.byDisc[d], tot))})"></i>`).join('') || '<i style="flex:1;background:var(--line)"></i>';
+  $('#dLeg').innerHTML = parts.map(d => `<span style="--c:${DISC[d]}">${d} · <b>${fmtShort(k.byDisc[d])}</b> (${fmtPct(pct(k.byDisc[d], tot))})</span>`).join('') || '<span style="--c:var(--line)">Belum ada alokasi</span>';
+  S.cats.forEach(c => {
+    const el = $(`[data-sub="${c.id}"]`); if (!el) return;
+    el.textContent = fmtRp(k.byCat[c.id].sum);
+    $(`[data-subp="${c.id}"]`).textContent = fmtPct(pct(k.byCat[c.id].sum, k.base)) + ' ' + k.basis;
+  });
+  S.rows.forEach(r => { const el = $(`[data-pct="${r.id}"]`); if (el) el.textContent = r.budget ? fmtPct(pct(r.budget, k.base)) : ''; });
+}
+
+/* ---------- editor events ---------- */
+function onField(e) {
+  const t = e.target;
+  if (e.type === 'input' && (t.classList.contains('money') || t.dataset.m === 'budget')) liveDots(t);
+  if (t.dataset.k && t.dataset.r) {
+    const r = S.rows.find(x => x.id === t.dataset.r); if (!r) return;
+    if (t.classList.contains('money')) r[t.dataset.k] = parseRp(t.value); else r[t.dataset.k] = t.value;
+    dirty.rows.add(r.id);
+    if (t.tagName === 'TEXTAREA') autoGrow(t);
+    if (t.classList.contains('money')) refreshTotals();
+    if (t.dataset.k === 'vendor' && e.type === 'change') refreshVendors();
+  } else if (t.dataset.m) {
+    S.meta[t.dataset.m] = t.dataset.m === 'budget' ? parseRp(t.value) : t.value; dirty.meta = true;
+    if (t.dataset.m === 'budget') refreshTotals();
+    if (t.dataset.m === 'name') $('#topbar h1').textContent = t.value;
+    if (t.tagName === 'TEXTAREA') autoGrow(t);
+  } else if (t.dataset.c) {
+    const c = S.cats.find(x => x.id === t.closest('[data-cat]').dataset.cat);
+    c[t.dataset.c] = t.value; dirty.cats = true;
+    if (t.dataset.c === 'disc') { t.previousElementSibling.style.background = DISC[t.value]; refreshTotals(); }
+  } else return;
+  scheduleSave();
+}
+function onBlur(e) {
+  const t = e.target;
+  if (t.classList.contains('money') || t.dataset.m === 'budget') { const v = parseRp(t.value); t.value = v ? fmtNum(v) : ''; }
+}
+function onClick(e) {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, sec = b.closest('[data-cat]'), cid = sec?.dataset.cat, tr = b.closest('tr[data-id]'), rid = tr?.dataset.id;
+  if (act === 'toggle') { sec.classList.toggle('closed'); closedCats[sec.classList.contains('closed') ? 'add' : 'delete'](cid); lsSet('closed:' + PID, [...closedCats]); return; }
+  if (act === 'detail') { const d = $(`tr[data-det="${rid}"]`); d.hidden = !d.hidden; $$('textarea', d).forEach(autoGrow); return; }
+  if (!canEdit) return;
+  if (act === 'addrow') {
+    const rows = S.rows.filter(r => r.cat === cid); const r = blankRow(cid, { ord: rows.length ? Math.max(...rows.map(x => x.ord)) + 1 : 0 });
+    S.rows.push(r); dirty.rows.add(r.id); redrawCat(cid); $(`textarea[data-r="${r.id}"]`)?.focus();
+  } else if (act === 'delrow') {
+    const r = S.rows.find(x => x.id === rid);
+    if ((r.item || r.budget) && !confirm('Hapus item "' + (r.item || '(tanpa nama)').split('\n')[0] + '"?')) return;
+    S.rows = S.rows.filter(x => x.id !== rid); dirty.rows.delete(rid); dirty.del.add(rid); redrawCat(cid); refreshTotals();
+  } else if (act === 'up' || act === 'down') {
+    const rows = S.rows.filter(r => r.cat === cid).sort((a, b) => a.ord - b.ord); const i = rows.findIndex(r => r.id === rid); const j = act === 'up' ? i - 1 : i + 1;
+    if (j < 0 || j >= rows.length) return;
+    [rows[i], rows[j]] = [rows[j], rows[i]]; rows.forEach((r, k) => { if (r.ord !== k) { r.ord = k; dirty.rows.add(r.id); } }); redrawCat(cid);
+  } else if (act === 'addcat') {
+    const c = { id: uid('c'), name: 'Kategori baru', disc: 'Interior' }; S.cats.push(c); dirty.cats = true;
+    $('#cats').insertAdjacentHTML('beforeend', catHTML(c, S.cats.length - 1)); refreshTotals(); $(`[data-cat="${c.id}"] .cname`).select();
+  } else if (act === 'delcat') {
+    const n = S.rows.filter(r => r.cat === cid).length; const c = S.cats.find(x => x.id === cid);
+    if (!confirm(`Hapus kategori "${c.name}"${n ? ' beserta ' + n + ' item di dalamnya' : ''}?`)) return;
+    S.rows.filter(r => r.cat === cid).forEach(r => { dirty.del.add(r.id); dirty.rows.delete(r.id); });
+    S.rows = S.rows.filter(r => r.cat !== cid); S.cats = S.cats.filter(x => x.id !== cid); dirty.cats = true; renderEditor();
+  } else if (act === 'catup' || act === 'catdown') {
+    const i = S.cats.findIndex(c => c.id === cid), j = act === 'catup' ? i - 1 : i + 1; if (j < 0 || j >= S.cats.length) return;
+    [S.cats[i], S.cats[j]] = [S.cats[j], S.cats[i]]; dirty.cats = true; renderEditor();
+  } else return;
+  scheduleSave();
+}
+function redrawCat(cid) {
+  const i = S.cats.findIndex(c => c.id === cid); const old = $(`[data-cat="${cid}"]`);
+  old.outerHTML = catHTML(S.cats[i], i);
+  $$(`[data-cat="${cid}"] textarea`).forEach(autoGrow); refreshTotals();
+}
+
+/* ---------- save / sync ---------- */
+const hasDirty = () => dirty.rows.size || dirty.del.size || dirty.meta || dirty.cats;
+function scheduleSave() {
+  if (!canEdit) return;
+  setStatus('busy', 'Belum tersimpan'); clearTimeout(saveTimer); saveTimer = setTimeout(flush, CONFIG.AUTOSAVE_MS);
+}
+async function flush() {
+  if (!hasDirty()) return;
+  if (saving) { saveAgain = true; return; }
+  saving = true; setStatus('busy', 'Menyimpan…');
+  const sent = { rows: [...dirty.rows], del: [...dirty.del], meta: dirty.meta, cats: dirty.cats };
+  const body = { p: S.id, pin, by: who,
+    upserts: sent.rows.map(id => S.rows.find(r => r.id === id)).filter(Boolean).map(r => Object.assign({}, r)),
+    deletes: sent.del, meta: sent.meta ? Object.assign({}, S.meta) : undefined, cats: sent.cats ? S.cats.map(c => Object.assign({}, c)) : undefined };
+  dirty.rows.clear(); dirty.del.clear(); dirty.meta = false; dirty.cats = false;
+  try {
+    const res = await Store.save(body);
+    if (!res.ok) {
+      if (res.auth === false) { clearPin(); canEdit = false; cacheLocal(); renderGate(res.locked ? res.error : 'PIN tidak berlaku lagi (mungkin sudah diganti). Masukkan PIN terbaru — perubahan Anda tetap tersimpan di perangkat ini.'); }
+      throw new Error(res.error || 'Gagal menyimpan');
+    }
+    mergeServer(res);
+    setStatus('ok', 'Tersimpan ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
+  } catch (err) {
+    sent.rows.forEach(id => dirty.rows.add(id)); sent.del.forEach(id => dirty.del.add(id));
+    dirty.meta = dirty.meta || sent.meta; dirty.cats = dirty.cats || sent.cats;
+    setStatus('err', navigator.onLine ? 'Gagal simpan — coba lagi' : 'Offline — tersimpan lokal');
+    clearTimeout(saveTimer); saveTimer = setTimeout(flush, 8000);
+  } finally {
+    saving = false; cacheLocal();
+    if (saveAgain) { saveAgain = false; flush(); }
+  }
+}
+/* Gabungkan data server (termasuk perubahan PIC lain) tanpa menimpa ketikan yang belum terkirim. */
+function mergeServer(res) {
+  const local = Object.fromEntries(S.rows.map(r => [r.id, r]));
+  let structural = JSON.stringify(res.cats) !== JSON.stringify(S.cats) && !dirty.cats;
+  const rows = res.rows.map(sr => {
+    if (dirty.rows.has(sr.id) && local[sr.id]) return local[sr.id];
+    const lr = local[sr.id];
+    if (!lr) structural = true;
+    else if (['item', 'spec', 'vendor', 'alt', 'kontak', 'telp', 'budget', 'offer', 'tahap', 'note', 'link', 'ord', 'cat'].some(k => String(lr[k] ?? '') !== String(sr[k] ?? ''))) structural = true;
+    return sr;
+  });
+  S.rows.forEach(r => { if (dirty.rows.has(r.id) && !rows.find(x => x.id === r.id)) rows.push(r); });
+  if (S.rows.some(r => !rows.find(x => x.id === r.id))) structural = true;
+  S.rows = rows; if (!dirty.cats) S.cats = res.cats;
+  if (!dirty.meta) { const ch = JSON.stringify(res.meta) !== JSON.stringify(S.meta); S.meta = res.meta; if (ch) structural = true; }
+  S.version = res.version;
+  if (structural) {
+    if (document.activeElement && $('#app').contains(document.activeElement) && document.activeElement !== document.body) pendingRedraw = true;
+    else { renderEditor(); renderTop(); setStatus('ok', 'Diperbarui'); }
+  }
+}
+let pendingRedraw = false;
+function cacheLocal() { if (!REMOTE || !S || S.view) return; if (hasDirty()) lsSet('cache:' + S.id, { S, dirty: { rows: [...dirty.rows], del: [...dirty.del], meta: dirty.meta, cats: dirty.cats } }); else localStorage.removeItem(LS + 'cache:' + S.id); }
+async function reload(force) {
+  if (hasDirty() && !force) return;
+  const res = await Store.load(S.id, pin); if (res.ok) mergeServer(res); else if (res.auth === false) { clearPin(); renderGate(res.error); }
+}
+
+function changePinDlg() {
+  const d = $('#dlgChg'), f = $('#chgForm'); f.reset(); $('#chgMsg').textContent = ''; d.showModal();
+  f.onsubmit = async e => {
+    if (e.submitter && e.submitter.value === 'cancel') return;
+    e.preventDefault();
+    if (f.n1.value !== f.n2.value) { $('#chgMsg').textContent = 'PIN baru tidak sama.'; return; }
+    const pe = pinRule(f.n1.value, S.id); if (pe) { $('#chgMsg').textContent = pe; return; }
+    $('#chgMsg').textContent = 'Menyimpan…';
+    const r = await Store.changePin(S.id, f.old.value.trim(), f.n1.value).catch(err => ({ ok: false, error: err.message }));
+    if (!r.ok) { $('#chgMsg').textContent = r.error || 'Gagal'; return; }
+    pin = f.n1.value; setPin(pin, !!lsGet('pin:' + PID, '')); d.close(); toast('PIN berhasil diganti');
+  };
+}
+function askPin(show) {
+  const d = $('#dlgPin'), f = $('#pinForm');
+  f.by.value = who; f.pin.value = '';
+  if (show) d.showModal();
+  d.onclose = async () => {
+    if (d.returnValue !== 'ok') return;
+    const p = f.pin.value.trim(), n = f.by.value.trim(); if (!p || !n) return;
+    const r = await Store.checkPin(S.id, p).catch(e => ({ ok: false, error: 'Tidak bisa terhubung: ' + e.message }));
+    if (!r.ok) { toast(r.error || 'PIN salah', 4000); if (!r.locked) setTimeout(() => askPin(true), 300); return; }
+    pin = p; who = n; lsSet('name', who); setPin(p, f.remember.checked); canEdit = true;
+    renderTop(); renderEditor(); toast('Mode edit aktif');
+  };
+}
+
+function exportJSON() {
+  download(slug(S.meta.name || S.id) + '-budget.json', JSON.stringify({ format: 'csa-budget-v1', exported: new Date().toISOString(), meta: S.meta, cats: S.cats, rows: S.rows }, null, 1), 'application/json');
+}
+function exportCSV() {
+  const k = calc(); const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = [['Kategori', 'Disiplin', 'Pekerjaan', 'Spesifikasi', 'Vendor', 'Vendor pembanding', 'Kontak', 'Telepon', 'Tahap', 'Budget', 'Penawaran', 'Bobot %', 'Catatan', 'Link'].map(q).join(';')];
+  S.cats.forEach(c => S.rows.filter(r => r.cat === c.id).sort((a, b) => a.ord - b.ord).forEach(r =>
+    lines.push([c.name, c.disc, r.item, r.spec, r.vendor, r.alt, r.kontak, r.telp, r.tahap, Math.round(r.budget || 0), Math.round(r.offer || 0), pct(r.budget, k.base).toFixed(2).replace('.', ','), r.note, r.link].map(q).join(';'))));
+  download(slug(S.meta.name || S.id) + '-budget.csv', '﻿' + lines.join('\r\n'), 'text/csv');
+}
+$('#fileImport').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  try {
+    const d = normalizeImport(JSON.parse(await file.text()));
+    if (!confirm(`Ganti seluruh isi project dengan ${d.cats.length} kategori dan ${d.rows.length} item dari file ini?`)) return;
+    S.rows.forEach(r => dirty.del.add(r.id));
+    S.cats = d.cats; S.rows = d.rows; d.rows.forEach(r => dirty.rows.add(r.id)); dirty.cats = true;
+    if (d.meta) { ['lokasi', 'klien', 'picArs', 'picInt', 'fase', 'catatan'].forEach(k => { if (!S.meta[k] && d.meta[k]) S.meta[k] = d.meta[k]; }); if (!S.meta.budget && d.meta.budget) S.meta.budget = d.meta.budget; dirty.meta = true; }
+    renderEditor(); flush(); toast('Data diimpor');
+  } catch (err) { alert('File tidak valid: ' + err.message); }
+});
+
+/* =====================================================================
+   PRESENTASI
+   ===================================================================== */
+let deckIdx = 0, deckOpt = { detail: true, zero: false };
+function openDeck() {
+  const d = $('#deck'); d.hidden = false;
+  buildDeck(); document.body.style.overflow = 'hidden';
+  if (!S.view && Q.get('mode') !== 'present') history.replaceState(null, '', '?p=' + encodeURIComponent(S.id) + '&mode=present');
+}
+function closeDeck() {
+  $('#deck').hidden = true; document.body.style.overflow = '';
+  history.replaceState(null, '', '?p=' + encodeURIComponent(S.id));
+  if (!$('#app').innerHTML) { renderTop(); renderEditor(); }
+}
+
+
+/* ---------- diagram donat ---------- */
+const PIE = ['#1F8A5E', '#4A6FD0', '#C8622A', '#A24C86', '#C4962A'];   // urutan sudah divalidasi (buta warna & normal)
+const PIE_REST = '#B9B3A8', PIE_NONE = '#E2DBCF', PIE_SISA = '#F2EDE4';
+function donutSVG(parts, size, centerTop, centerBig) {
+  const tot = parts.reduce((s, p) => s + p.v, 0) || 1, R = size / 2, r0 = R - 4, r1 = R * 0.62, gap = 2;
+  let ang = -Math.PI / 2, out = '';
+  const pt = (rad, a) => [R + rad * Math.cos(a), R + rad * Math.sin(a)];
+  parts.filter(p => p.v > 0).forEach(p => {
+    const sweep = p.v / tot * Math.PI * 2, a2 = ang + sweep;
+    if (sweep >= Math.PI * 2 - 1e-6) {
+      out += `<circle cx="${R}" cy="${R}" r="${(r0 + r1) / 2}" fill="none" stroke="${p.c}" stroke-width="${r0 - r1}" data-tip="${esc(p.tip)}"/>`;
+    } else {
+      const lg = sweep > Math.PI ? 1 : 0, [x1, y1] = pt(r0, ang), [x2, y2] = pt(r0, a2), [x3, y3] = pt(r1, a2), [x4, y4] = pt(r1, ang);
+      out += `<path d="M${x1},${y1}A${r0},${r0} 0 ${lg} 1 ${x2},${y2}L${x3},${y3}A${r1},${r1} 0 ${lg} 0 ${x4},${y4}Z" fill="${p.c}" stroke="${p.sisa ? '#B9B0A0' : 'var(--paper)'}" stroke-width="${p.sisa ? 1 : gap}" ${p.sisa ? 'stroke-dasharray="4 3"' : ''} stroke-linejoin="round" data-tip="${esc(p.tip)}"/>`;
+    }
+    ang = a2;
+  });
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${esc(centerTop)}">${out}
+    <text x="${R}" y="${R - 8}" text-anchor="middle" style="font:600 10px var(--sans);letter-spacing:.18em;text-transform:uppercase;fill:var(--ink3)">${esc(centerTop)}</text>
+    <text x="${R}" y="${R + 30}" text-anchor="middle" style="font:600 38px var(--serif);fill:var(--ink)">${esc(centerBig)}</text></svg>`;
+}
+/* items: [{name, v, n}] terurut besar→kecil. none: bagian tanpa vendor (opsional). */
+function pieSlide(eyebrow, title, items, k, centerTop, tipFn, foot, none) {
+  const top = items.filter(x => x.v > 0).slice(0, 5), rest = items.slice(top.length);
+  const restSum = rest.reduce((s, x) => s + x.v, 0);
+  const parts = top.map((x, i) => ({ v: x.v, c: PIE[i], tip: tipFn(x) }));
+  if (restSum > 0) parts.push({ v: restSum, c: PIE_REST, tip: `Lainnya (${rest.length}) · ${fmtRp(restSum)}` });
+  if (none) parts.push({ v: none.v, c: PIE_NONE, tip: `${none.name} · ${none.n} item · ${fmtRp(none.v)}` });
+  const sisa = k.bk && k.diff > 0 ? k.diff : 0;   // lingkaran = budget klien, sisanya irisan "belum dialokasikan"
+  if (sisa) parts.push({ v: sisa, c: PIE_SISA, sisa: true, tip: `Sisa budget belum dialokasikan · ${fmtRp(sisa)}` });
+  const whole = parts.reduce((s, p) => s + p.v, 0);
+  /* daftar kanan: 5 besar berwarna, lalu sisanya (maks. muat) abu-abu */
+  const maxRows = 13, shownRest = rest.filter(x => x.v > 0).slice(0, Math.max(0, maxRows - top.length - (none ? 1 : 0) - (sisa ? 1 : 0) - 1));
+  const hidden = rest.length - shownRest.length;
+  const li = (c, name, v, extra, tip, muted) => `<div class="pl ${muted ? 'muted' : ''}" data-tip="${esc(tip)}"><span class="sw" style="background:${c}"></span><span class="n">${esc(name)}</span><span class="v">${fmtShort(v)}</span><span class="p">${extra}</span></div>`;
+  const rows = top.map((x, i) => li(PIE[i], x.name, x.v, fmtPct(pct(x.v, k.base)), tipFn(x)))
+    .concat(shownRest.map(x => li(PIE_REST, x.name, x.v, fmtPct(pct(x.v, k.base)), tipFn(x), true)))
+    .concat(hidden > 0 ? [li(PIE_REST, `${hidden} lainnya${rest.length - hidden ? '' : ''}`, rest.slice(shownRest.length).reduce((s, x) => s + x.v, 0), rest.slice(shownRest.length).reduce((s, x) => s + x.n, 0) + ' item', 'Gabungan sisanya', true)] : [])
+    .concat(none ? [li(PIE_NONE, none.name, none.v, fmtPct(pct(none.v, k.base)), `${none.name} · ${none.n} item`, true)] : [])
+    .concat(sisa ? [li(PIE_SISA + ';outline:1px dashed #B9B0A0;outline-offset:-1px', 'Sisa budget (belum dialokasikan)', sisa, fmtPct(pct(sisa, k.base)), 'Budget klien dikurangi total alokasi', true)] : []);
+  const rh = Math.min(38, Math.floor(430 / Math.max(rows.length, 1)));
+  return `<div class="eyebrow">${esc(eyebrow)}</div><h2 class="s-title">${esc(title)}</h2>
+    <div class="s-body" style="top:180px"><div class="two" style="align-items:center;height:100%">
+      <div style="display:flex;justify-content:center;align-items:center">${donutSVG(parts, 400, sisa ? 'Budget klien' : centerTop, fmtShort(whole))}</div>
+      <div class="plist" style="--rh:${rh}px">${rows.join('') || '<div class="pl muted"><span class="n">Belum ada alokasi</span></div>'}</div>
+    </div><div style="position:absolute;bottom:-4px;left:0;font-size:11px;color:var(--ink3)">${foot}</div></div>`;
+}
+
+function buildDeck() {
+  const k = calc(), m = S.meta;
+  const date = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const slides = [];
+  const head = () => `<div class="s-head"><span>${esc(CONFIG.STUDIO)}</span><span>${esc(m.name)}</span></div>`;
+  const add = (html, plain) => slides.push(plain ? html : head() + html);
+
+  /* 1 cover */
+  add(`<div class="cover">
+    <div class="eyebrow">Presentasi Alokasi Anggaran</div>
+    <div class="t">${esc(m.name || S.id)}</div>
+    <div style="font:500 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">${esc(date)}${m.fase ? ' · Fase ' + esc(m.fase) : ''}</div>
+    <div class="rule"></div>
+    <div class="meta3">
+      <div><small>Klien</small><span>${esc(m.klien || '—')}</span></div>
+      <div><small>Lokasi</small><span>${esc(m.lokasi || '—')}</span></div>
+      <div><small>PIC</small><span>${esc([m.picArs, m.picInt].filter(Boolean).join(' · ') || '—')}</span></div>
+    </div>
+    <div class="big">${k.bk ? fmtRp(k.bk) : fmtRp(k.total)}</div>
+    <div class="bigl">${k.bk ? 'Budget klien' : 'Total alokasi anggaran'}</div>
+  </div><div class="s-head"><span>${esc(CONFIG.STUDIO)}</span><span>Confidential</span></div>`, true);
+
+  /* 2 ringkasan */
+  const dparts = DISC_ORDER.filter(d => k.byDisc[d] > 0);
+  const tahapCount = {}; S.rows.forEach(r => { const t = r.tahap || 'Belum ditentukan'; tahapCount[t] = (tahapCount[t] || 0) + 1; });
+  const withVendor = S.rows.filter(r => (r.vendor || '').trim()).length, withOffer = S.rows.filter(r => r.offer > 0).length, withBudget = S.rows.filter(r => r.budget > 0).length;
+  const over = k.bk && k.diff < 0;
+  add(`<div class="eyebrow">Ringkasan</div><h2 class="s-title">Posisi anggaran saat ini</h2>
+    <div class="s-body">
+      <div class="dk">
+        <div><small>Budget klien</small><b>${k.bk ? fmtShort(k.bk) : '—'}</b><em>${k.bk ? fmtRp(k.bk) : 'belum ditetapkan'}</em></div>
+        <div><small>Total dialokasikan</small><b>${fmtShort(k.total)}</b><em>${k.bk ? fmtPct(pct(k.total, k.bk)) + ' dari budget' : fmtRp(k.total)}</em></div>
+        <div><small>${over ? 'Melebihi budget' : 'Sisa budget'}</small><b style="color:${k.bk ? (over ? 'var(--warn)' : 'var(--ok)') : 'inherit'}">${k.bk ? fmtShort(Math.abs(k.diff)) : '—'}</b><em>${k.bk ? fmtRp(Math.abs(k.diff)) : '—'}</em></div>
+        <div><small>Penawaran masuk</small><b>${fmtShort(k.offer)}</b><em>${withOffer} dari ${S.rows.length} item</em></div>
+      </div>
+      <div style="margin-top:46px"><div class="dsec">Komposisi per disiplin</div>
+        <div class="dstack">${dparts.map(d => `<i style="flex:${k.byDisc[d]};background:${DISC[d]}" data-tip="${d}: ${fmtRp(k.byDisc[d])}"></i>`).join('') || '<i style="flex:1;background:var(--line)"></i>'}</div>
+        <div class="dlab">${dparts.map(d => `<div style="flex:${Math.max(k.byDisc[d], k.total * .14)}"><span class="dot" style="background:${DISC[d]}"></span> ${d}<b>${fmtShort(k.byDisc[d])} · ${fmtPct(pct(k.byDisc[d], k.total))}</b></div>`).join('')}</div>
+      </div>
+      <div class="two" style="margin-top:34px">
+        <div><div class="dsec">Kesiapan item</div>
+          <div class="statl"><span>Item pekerjaan</span><b>${S.rows.length}</b></div>
+          <div class="statl"><span>Sudah ada budget</span><b>${withBudget}</b></div>
+          <div class="statl"><span>Vendor sudah dipilih</span><b>${withVendor}</b></div></div>
+        <div><div class="dsec">Tahap desain</div>
+          ${Object.entries(tahapCount).sort((a, b) => (TAHAP.indexOf(a[0]) + 1 || 99) - (TAHAP.indexOf(b[0]) + 1 || 99)).slice(0, 3).map(([t, n]) => `<div class="statl"><span>${esc(t)}</span><b>${n} item</b></div>`).join('')}</div>
+      </div>
+    </div>`);
+
+  /* 3 per kategori — donat (5 terbesar + Lainnya) + daftar lengkap */
+  const cats = S.cats.map(c => ({ name: c.name, v: k.byCat[c.id].sum, n: k.byCat[c.id].n, disc: c.disc })).filter(x => x.n).sort((a, b) => b.v - a.v);
+  add(pieSlide('Alokasi per kategori', 'Ke mana anggaran dialokasikan', cats, k, 'Total dialokasikan',
+    x => `${x.name} · ${x.disc} · ${x.n} item · ${fmtRp(x.v)}`, `Persentase ${k.basis}. Donat menampilkan 5 kategori terbesar; sisanya digabung "Lainnya".`));
+
+  /* 4 per vendor — donat */
+  let vend = Object.values(k.byVendor).filter(v => v.sum > 0 || !v.none);
+  const none = vend.find(v => v.none); vend = vend.filter(v => !v.none).sort((a, b) => b.sum - a.sum || b.n - a.n);
+  const vl = vend.map(v => ({ name: v.name, v: v.sum, n: v.n, cats: v.cats }));
+  add(pieSlide('Alokasi per vendor', 'Distribusi anggaran ke vendor', vl, k, 'Total dialokasikan',
+    x => `${x.name} · ${x.n} item · ${fmtRp(x.v)}${x.cats ? ' · ' + [...x.cats].join(', ') : ''}`,
+    `Berdasarkan vendor terpilih. Persentase ${k.basis}.`, none && none.sum ? { name: 'Vendor belum ditentukan', v: none.sum, n: none.n } : null));
+
+  /* 5+ detail per kategori */
+  if (deckOpt.detail) S.cats.forEach((c, ci) => {
+    let rows = S.rows.filter(r => r.cat === c.id).sort((a, b) => a.ord - b.ord);
+    if (!deckOpt.zero) rows = rows.filter(r => r.budget > 0 || r.offer > 0 || (r.vendor || '').trim());
+    if (!rows.length) return;
+    const per = 9, pages = Math.ceil(rows.length / per);
+    for (let p = 0; p < pages; p++) {
+      const chunk = rows.slice(p * per, p * per + per), last = p === pages - 1;
+      add(`<div class="s-row" style="margin-top:0"><div><div class="eyebrow"><span class="dot" style="background:${DISC[c.disc] || DISC.Lainnya};margin-right:8px"></span>Kategori ${String(ci + 1).padStart(2, '0')} · ${esc(c.disc)}</div>
+          <h2 class="s-title">${esc(c.name)}${pages > 1 ? ` <span style="font-size:22px;color:var(--ink3)">${p + 1}/${pages}</span>` : ''}</h2></div>
+        <div class="subv"><b>${fmtShort(k.byCat[c.id].sum)}</b><span>${fmtPct(pct(k.byCat[c.id].sum, k.base))} ${k.basis}</span></div></div>
+        <div class="s-body" style="top:186px"><table class="dt">
+          <colgroup><col style="width:36px"><col style="width:30%"><col style="width:25%"><col style="width:17%"><col style="width:11%"><col style="width:12%"><col style="width:64px"></colgroup>
+          <thead><tr><th>No</th><th>Pekerjaan</th><th>Spesifikasi</th><th>Vendor</th><th>Tahap</th><th class="r">Budget</th><th class="r">%</th></tr></thead>
+          <tbody>${chunk.map((r, i) => `<tr><td class="mut">${p * per + i + 1}</td><td><div class="cl">${esc((r.item || '').split('\n')[0])}</div></td><td class="mut"><div class="cl">${esc(r.spec || '—')}</div></td>
+            <td><div class="cl">${esc(r.vendor || '—')}${r.alt ? `<span class="mut" style="font-size:11px"> / ${esc(r.alt)}</span>` : ''}</div></td><td class="mut">${esc(r.tahap || '—')}</td>
+            <td class="r">${r.budget ? fmtShort(r.budget) : '<span class="mut">—</span>'}</td><td class="r mut">${r.budget ? fmtPct(pct(r.budget, k.base)) : ''}</td></tr>`).join('')}</tbody>
+          ${last ? `<tfoot><tr><td></td><td colspan="4">Subtotal ${esc(c.name)}</td><td class="r">${fmtShort(k.byCat[c.id].sum)}</td><td class="r">${fmtPct(pct(k.byCat[c.id].sum, k.base))}</td></tr></tfoot>` : ''}
+        </table></div>`);
+    }
+  });
+
+  /* penutup */
+  add(`<div class="eyebrow">Penutup</div><h2 class="s-title">Catatan</h2>
+    <div class="s-body" style="bottom:200px"><div class="closing">
+      <p>${esc(m.catatan || 'Angka di atas merupakan alokasi anggaran per kategori dan vendor, bukan penawaran final. Nilai akan diperbarui seiring proses desain, penawaran, dan negosiasi dengan vendor.')}</p>
+      <div>${[['Budget klien', k.bk ? fmtRp(k.bk) : '—'], ['Total dialokasikan', fmtRp(k.total)], [over ? 'Melebihi budget' : 'Sisa budget', k.bk ? fmtRp(Math.abs(k.diff)) : '—'], ['Jumlah kategori', S.cats.length], ['Jumlah vendor', vend.length]].map(([a, b]) => `<div class="statl"><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+    </div></div>
+    <div class="kop"><b>${esc(CONFIG.STUDIO)}</b>${esc(CONFIG.KOP)}</div>`);
+
+  const N = slides.length;
+  $('#deck').innerHTML = `<div class="dbar">
+      ${S.view ? '' : `<button class="btn" id="dBack">← Editor</button>`}
+      <span id="dNum"></span><span class="sp"></span>
+      <label><input type="checkbox" id="oDet" ${deckOpt.detail ? 'checked' : ''}> Detail kategori</label>
+      <label><input type="checkbox" id="oZero" ${deckOpt.zero ? 'checked' : ''}> Item tanpa budget</label>
+      <button class="btn" id="dPrev">‹</button><button class="btn" id="dNext">›</button>
+      <button class="btn" id="dFull">Layar penuh</button><button class="btn" id="dPrint">Cetak / PDF</button>
+    </div><div class="stage" id="stage">${slides.map((h, i) => `<section class="slide">${h}<div class="s-foot"><span>Alokasi anggaran · ${esc(date)}</span><span>${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}</span></div></section>`).join('')}</div>`;
+  $('#dBack') && ($('#dBack').onclick = closeDeck);
+  $('#dPrev').onclick = () => go(-1); $('#dNext').onclick = () => go(1);
+  $('#dFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('#deck').requestFullscreen?.();
+  $('#dPrint').onclick = () => window.print();
+  $('#oDet').onchange = e => { deckOpt.detail = e.target.checked; buildDeck(); };
+  $('#oZero').onchange = e => { deckOpt.zero = e.target.checked; buildDeck(); };
+  $('#stage').onclick = e => { if (e.target.closest('.slide')) go(e.clientX > innerWidth / 3 ? 1 : -1); };
+  deckIdx = Math.min(deckIdx, N - 1); show();
+}
+function go(d) { const n = $$('.slide').length; deckIdx = Math.max(0, Math.min(n - 1, deckIdx + d)); show(); }
+function show() {
+  const sl = $$('.slide'); sl.forEach((s, i) => s.classList.toggle('on', i === deckIdx));
+  $('#dNum').textContent = `Slide ${deckIdx + 1} / ${sl.length}`; fit();
+}
+function fit() {
+  const st = $('#stage'); if (!st) return;
+  const sc = Math.min((st.clientWidth - 40) / 1280, (st.clientHeight - 30) / 720);
+  $$('.slide').forEach(s => s.style.transform = `translate(-50%,-50%) scale(${sc})`);
+}
+addEventListener('resize', () => { fit(); clearTimeout(window._rg); window._rg = setTimeout(() => $$('#app textarea').forEach(autoGrow), 150); });
+document.addEventListener('keydown', e => {
+  if ($('#deck').hidden || e.target.matches('input,textarea')) return;
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); }
+  if (e.key === 'Escape' && !document.fullscreenElement && $('#dBack')) closeDeck();
+});
+
+/* tooltip */
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest?.('[data-tip]'), tip = $('#tip');
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.textContent = t.dataset.tip; tip.style.display = 'block';
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 10) + 'px'; tip.style.top = (e.clientY + 16) + 'px';
+});
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+async function boot() {
+  if (VTOKEN) {                                   // link klien: hanya presentasi, tanpa PIN, tanpa kontak vendor
+    const res = await Store.view(VTOKEN).catch(err => ({ ok: false, error: err.message }));
+    if (!res.ok) { $('#app').innerHTML = `<div class="card gate"><h2>Link tidak berlaku</h2><p class="sub">${esc(res.error)}</p></div>`; return; }
+    S = { id: res.id, meta: Object.assign({ name: '', lokasi: '', klien: '', picArs: '', picInt: '', fase: '', budget: 0, catatan: '' }, res.meta), cats: res.cats || [], rows: res.rows || [], view: true };
+    document.title = (S.meta.name || 'Presentasi') + ' · ' + CONFIG.STUDIO; canEdit = false; openDeck(); return;
+  }
+  if (!PID) return renderHome();
+  pin = getPin();
+  if (!pin) return renderGate();
+  $('#app').innerHTML = '<div class="empty" style="padding:80px">Memuat project…</div>';
+  const res = await Store.load(PID, pin).catch(err => ({ ok: false, error: 'Tidak bisa terhubung ke Google Sheet (' + err.message + ')' }));
+  if (!res.ok) { if (res.auth === false || res.locked) clearPin(); return renderGate(res.error); }
+  openProject(res);
+}
+function openProject(res) {
+  S = { id: PID, meta: Object.assign({ name: '', lokasi: '', klien: '', picArs: '', picInt: '', fase: '', budget: 0, catatan: '' }, res.meta), cats: res.cats || [], rows: res.rows || [], version: res.version };
+  const cached = lsGet('cache:' + PID, null);
+  if (REMOTE && cached && cached.dirty && (cached.dirty.rows.length || cached.dirty.del.length || cached.dirty.meta || cached.dirty.cats)) {
+    // perubahan yang belum sempat terkirim (mis. koneksi putus) — kirim ulang
+    cached.dirty.rows.forEach(id => { const r = cached.S.rows.find(x => x.id === id); if (r) { S.rows = S.rows.filter(x => x.id !== id).concat(r); dirty.rows.add(id); } });
+    cached.dirty.del.forEach(id => { S.rows = S.rows.filter(x => x.id !== id); dirty.del.add(id); });
+    if (cached.dirty.meta) { S.meta = cached.S.meta; dirty.meta = true; }
+    if (cached.dirty.cats) { S.cats = cached.S.cats; dirty.cats = true; }
+  }
+  document.title = (S.meta.name || PID) + ' · Budget · CSA';
+  canEdit = true; who = who || 'PIC';
+  renderTop(); renderEditor();
+  if (Q.get('mode') === 'present') openDeck();
+  if (hasDirty()) flush();
+}
+const appEl = $('#app');
+appEl.addEventListener('input', onField);
+appEl.addEventListener('change', onField);
+appEl.addEventListener('focusout', e => { onBlur(e); setTimeout(() => { if (pendingRedraw && !appEl.contains(document.activeElement)) { pendingRedraw = false; renderEditor(); } }, 50); });
+appEl.addEventListener('click', onClick);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S && REMOTE && $('#deck').hidden) reload(false); else if (document.visibilityState === 'hidden' && S) flush(); });
+addEventListener('beforeunload', e => { if (hasDirty()) { flush(); e.preventDefault(); e.returnValue = ''; } });
+setInterval(() => { if (S && REMOTE && canEdit && !hasDirty() && !saving && document.visibilityState === 'visible' && $('#deck').hidden) reload(false); }, 60000);
+boot();
+</script>
+</body>
+</html>
