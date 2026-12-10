@@ -220,7 +220,21 @@ dialog .f{margin-bottom:12px}
 table.dt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
 table.dt th{font:600 9.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:0 8px 10px;border-bottom:1.5px solid var(--ink)}
 table.dt td{padding:9px 8px;border-bottom:1px solid var(--line2);vertical-align:top;line-height:1.35}
-table.dt td .cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+table.dt td.pre{white-space:pre-line;overflow-wrap:anywhere}
+table.dt td.sp{color:var(--ink2)}
+table.dt tbody.it tr:not(:last-child) td{border-bottom:0}
+table.dt .alt{font-size:11px;color:var(--ink3);margin-top:3px}
+table.dt .ct{margin-top:7px;font-size:11.5px;line-height:1.45;color:var(--ink2)}
+table.dt .ctn{white-space:pre-line}
+table.dt a.wa{display:block;color:#1A7F4B;text-decoration:none;font-weight:500;white-space:nowrap}
+table.dt a.wa::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#25D366;margin-right:6px;vertical-align:1px}
+table.dt .tel{display:block;white-space:nowrap}
+table.dt tr.nt td{padding-top:0;font-size:12px;color:var(--ink2);white-space:pre-line;overflow-wrap:anywhere}
+table.dt tr.nt td.long{column-count:2;column-gap:32px}
+table.dt tr.nt b{display:inline-block;font:600 9px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--brass);margin-right:8px}
+table.dt.dense{font-size:11.5px}
+table.dt.dense td{padding:6px 8px}
+table.dt.dense tr.nt td{font-size:11px}
 table.dt .r{text-align:right;font-variant-numeric:tabular-nums}
 table.dt .mut{color:var(--ink3)}
 table.dt tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
@@ -1089,7 +1103,7 @@ $('#fileImport').addEventListener('change', async e => {
 /* =====================================================================
    PRESENTASI
    ===================================================================== */
-let deckIdx = 0, deckOpt = { detail: true, zero: false };
+let deckIdx = 0, deckOpt = { detail: true, zero: false, contact: true };
 function openDeck() {
   const d = $('#deck'); d.hidden = false;
   buildDeck(); document.body.style.overflow = 'hidden';
@@ -1148,6 +1162,49 @@ function pieSlide(eyebrow, title, items, k, centerTop, tipFn, foot, none) {
       <div style="display:flex;justify-content:center;align-items:center">${donutSVG(parts, 400, sisa ? 'Budget klien' : centerTop, fmtShort(whole))}</div>
       <div class="plist" style="--rh:${rh}px">${rows.join('') || '<div class="pl muted"><span class="n">Belum ada alokasi</span></div>'}</div>
     </div><div style="position:absolute;bottom:-4px;left:0;font-size:11px;color:var(--ink3)">${foot}</div></div>`;
+}
+
+/* ---------- slide detail: teks lengkap + kontak WA + catatan ---------- */
+const waNum = t => { let d = String(t || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); else if (d.startsWith('8')) d = '62' + d; return d.length >= 10 && d.length <= 15 ? d : ''; };
+function contactHTML(r) {
+  if (!deckOpt.contact) return '';
+  const name = String(r.kontak || '').trim();
+  const phones = String(r.telp || '').split(/\n|;|,|\s\/\s/).map(s => s.trim()).filter(Boolean);
+  if (!name && !phones.length) return '';
+  return `<div class="ct">${name ? `<div class="ctn">${esc(name)}</div>` : ''}${phones.map(p => {
+    const w = waNum(p);
+    return w ? `<a class="wa" href="https://wa.me/${w}" target="_blank" rel="noopener">WA ${esc(p)}</a>` : `<span class="tel">${esc(p)}</span>`;
+  }).join('')}</div>`;
+}
+function detailRowHTML(r, no, k) {
+  const note = deckOpt.contact ? String(r.note || '').trim() : '';
+  return `<tbody class="it"><tr>
+      <td class="mut">${no}</td>
+      <td class="pre">${esc(String(r.item || '').trim())}</td>
+      <td class="pre sp">${esc(String(r.spec || '').trim() || '—')}</td>
+      <td>${esc(r.vendor || '—')}${r.alt ? `<div class="alt">Pembanding: ${esc(r.alt)}</div>` : ''}${contactHTML(r)}</td>
+      <td class="mut">${esc(r.tahap || '—')}</td>
+      <td class="r">${r.budget ? fmtShort(r.budget) : '<span class="mut">—</span>'}</td>
+      <td class="r mut">${r.budget ? fmtPct(pct(r.budget, k.base)) : ''}</td></tr>
+    ${note ? `<tr class="nt"><td></td><td colspan="6" class="${note.length > 320 ? 'long' : ''}"><b>Catatan</b>${esc(note)}</td></tr>` : ''}</tbody>`;
+}
+const DT_COLS = '<colgroup><col style="width:34px"><col style="width:26%"><col style="width:25%"><col style="width:21%"><col style="width:10%"><col style="width:9%"><col style="width:58px"></colgroup>';
+const DT_HEAD = '<thead><tr><th>No</th><th>Pekerjaan</th><th>Spesifikasi</th><th>Vendor &amp; kontak</th><th>Tahap</th><th class="r">Budget</th><th class="r">%</th></tr></thead>';
+/* Ukur tinggi asli setiap item di slide tak terlihat, lalu bagi ke beberapa slide tanpa memotong teks. */
+function paginateDetail(groups) {
+  const m = document.createElement('div');
+  m.className = 'slide';
+  m.style.cssText = 'display:block;position:absolute;left:-99999px;top:0;transform:none;visibility:hidden';
+  m.innerHTML = `<div class="s-body" style="top:186px"><table class="dt">${DT_COLS}${DT_HEAD}${groups.join('')}<tfoot><tr><td></td><td colspan="4">Subtotal</td><td class="r">0</td><td class="r">0</td></tr></tfoot></table></div>`;
+  document.body.appendChild(m);
+  const avail = m.querySelector('.s-body').clientHeight - m.querySelector('thead').offsetHeight - m.querySelector('tfoot').offsetHeight - 6;
+  const hs = $$('tbody.it', m).map(b => b.offsetHeight);
+  m.remove();
+  const pages = []; let cur = [], h = 0;
+  hs.forEach((x, i) => { if (cur.length && h + x > avail) { pages.push({ idx: cur, h }); cur = []; h = 0; } cur.push(i); h += x; });
+  if (cur.length) pages.push({ idx: cur, h });
+  pages.forEach(p => p.dense = p.h > avail);   // satu item sangat panjang → huruf sedikit diperkecil
+  return pages;
 }
 
 function buildDeck() {
@@ -1212,26 +1269,23 @@ function buildDeck() {
     x => `${x.name} · ${x.n} item · ${fmtRp(x.v)}${x.cats ? ' · ' + [...x.cats].join(', ') : ''}`,
     `Berdasarkan vendor terpilih. Persentase ${k.basis}.`, none && none.sum ? { name: 'Vendor belum ditentukan', v: none.sum, n: none.n } : null));
 
-  /* 5+ detail per kategori */
+  /* 5+ detail per kategori — teks lengkap; slide dibagi otomatis menurut tinggi isi */
   if (deckOpt.detail) S.cats.forEach((c, ci) => {
     let rows = S.rows.filter(r => r.cat === c.id).sort((a, b) => a.ord - b.ord);
     if (!deckOpt.zero) rows = rows.filter(r => r.budget > 0 || r.offer > 0 || (r.vendor || '').trim());
     if (!rows.length) return;
-    const per = 9, pages = Math.ceil(rows.length / per);
-    for (let p = 0; p < pages; p++) {
-      const chunk = rows.slice(p * per, p * per + per), last = p === pages - 1;
+    const groups = rows.map((r, i) => detailRowHTML(r, i + 1, k));
+    const pages = paginateDetail(groups);
+    pages.forEach((pg, p) => {
+      const last = p === pages.length - 1;
       add(`<div class="s-row" style="margin-top:0"><div><div class="eyebrow"><span class="dot" style="background:${DISC[c.disc] || DISC.Lainnya};margin-right:8px"></span>Kategori ${String(ci + 1).padStart(2, '0')} · ${esc(c.disc)}</div>
-          <h2 class="s-title">${esc(c.name)}${pages > 1 ? ` <span style="font-size:22px;color:var(--ink3)">${p + 1}/${pages}</span>` : ''}</h2></div>
+          <h2 class="s-title">${esc(c.name)}${pages.length > 1 ? ` <span style="font-size:22px;color:var(--ink3)">${p + 1}/${pages.length}</span>` : ''}</h2></div>
         <div class="subv"><b>${fmtShort(k.byCat[c.id].sum)}</b><span>${fmtPct(pct(k.byCat[c.id].sum, k.base))} ${k.basis}</span></div></div>
-        <div class="s-body" style="top:186px"><table class="dt">
-          <colgroup><col style="width:36px"><col style="width:30%"><col style="width:25%"><col style="width:17%"><col style="width:11%"><col style="width:12%"><col style="width:64px"></colgroup>
-          <thead><tr><th>No</th><th>Pekerjaan</th><th>Spesifikasi</th><th>Vendor</th><th>Tahap</th><th class="r">Budget</th><th class="r">%</th></tr></thead>
-          <tbody>${chunk.map((r, i) => `<tr><td class="mut">${p * per + i + 1}</td><td><div class="cl">${esc((r.item || '').split('\n')[0])}</div></td><td class="mut"><div class="cl">${esc(r.spec || '—')}</div></td>
-            <td><div class="cl">${esc(r.vendor || '—')}${r.alt ? `<span class="mut" style="font-size:11px"> / ${esc(r.alt)}</span>` : ''}</div></td><td class="mut">${esc(r.tahap || '—')}</td>
-            <td class="r">${r.budget ? fmtShort(r.budget) : '<span class="mut">—</span>'}</td><td class="r mut">${r.budget ? fmtPct(pct(r.budget, k.base)) : ''}</td></tr>`).join('')}</tbody>
+        <div class="s-body" style="top:186px"><table class="dt${pg.dense ? ' dense' : ''}">${DT_COLS}${DT_HEAD}
+          ${pg.idx.map(i => groups[i]).join('')}
           ${last ? `<tfoot><tr><td></td><td colspan="4">Subtotal ${esc(c.name)}</td><td class="r">${fmtShort(k.byCat[c.id].sum)}</td><td class="r">${fmtPct(pct(k.byCat[c.id].sum, k.base))}</td></tr></tfoot>` : ''}
         </table></div>`);
-    }
+    });
   });
 
   /* penutup */
@@ -1248,6 +1302,7 @@ function buildDeck() {
       <span id="dNum"></span><span class="sp"></span>
       <label><input type="checkbox" id="oDet" ${deckOpt.detail ? 'checked' : ''}> Detail kategori</label>
       <label><input type="checkbox" id="oZero" ${deckOpt.zero ? 'checked' : ''}> Item tanpa budget</label>
+      ${S.view ? '' : `<label title="Tampilkan nama kontak, nomor WA, dan catatan di slide detail"><input type="checkbox" id="oCt" ${deckOpt.contact ? 'checked' : ''}> Kontak &amp; catatan</label>`}
       <button class="btn" id="dPrev">‹</button><button class="btn" id="dNext">›</button>
       <button class="btn" id="dFull">Layar penuh</button><button class="btn" id="dPrint">Cetak / PDF</button>
     </div><div class="stage" id="stage">${slides.map((h, i) => `<section class="slide">${h}<div class="s-foot"><span>Alokasi anggaran · ${esc(date)}</span><span>${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}</span></div></section>`).join('')}</div>`;
@@ -1257,7 +1312,8 @@ function buildDeck() {
   $('#dPrint').onclick = () => window.print();
   $('#oDet').onchange = e => { deckOpt.detail = e.target.checked; buildDeck(); };
   $('#oZero').onchange = e => { deckOpt.zero = e.target.checked; buildDeck(); };
-  $('#stage').onclick = e => { if (e.target.closest('.slide')) go(e.clientX > innerWidth / 3 ? 1 : -1); };
+  $('#oCt') && ($('#oCt').onchange = e => { deckOpt.contact = e.target.checked; buildDeck(); });
+  $('#stage').onclick = e => { if (e.target.closest('a')) return; if (e.target.closest('.slide')) go(e.clientX > innerWidth / 3 ? 1 : -1); };
   deckIdx = Math.min(deckIdx, N - 1); show();
 }
 function go(d) { const n = $$('.slide').length; deckIdx = Math.max(0, Math.min(n - 1, deckIdx + d)); show(); }
