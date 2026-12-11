@@ -234,6 +234,7 @@ table.dt .ctn{white-space:pre-line}
 table.dt a.wa{display:block;color:#1A7F4B;text-decoration:none;font-weight:500;white-space:nowrap}
 table.dt a.wa::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#25D366;margin-right:6px;vertical-align:1px}
 table.dt .tel{display:block;white-space:nowrap}
+table.dt a.lk{display:block;margin-top:2px;color:var(--brass);text-decoration:none;font-weight:500;white-space:nowrap}
 table.dt tr.nt td{padding-top:0;font-size:12px;color:var(--ink2);white-space:pre-line;overflow-wrap:anywhere}
 table.dt tr.nt td.long{column-count:2;column-gap:32px}
 table.dt tr.nt b{display:inline-block;font:600 9px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--brass);margin-right:8px}
@@ -458,7 +459,7 @@ const Store = REMOTE ? {
 } : {
   async login(pin) { const pins = lsGet('pins', {}); const id = Object.keys(pins).find(k => pins[k] === pin); return id ? { ok: true, id } : pin === 'admin-lokal' ? { ok: true, admin: true, projects: lsGet('index', []) } : { ok: false, error: 'PIN tidak dikenal.' }; },
   async list() { const pins = lsGet('pins', {}); return lsGet('index', []).map(p => Object.assign({}, p, { pin: pins[p.id] || '' })); },
-  async view(token) { const t = lsGet('views', {}); const id = Object.keys(t).find(k => t[k] === token); if (!id) return { ok: false, error: 'Link presentasi tidak valid' }; const d = await this.load(id); d.rows.forEach(r => { r.kontak = r.telp = r.link = r.note = ''; }); d.view = true; return d; },
+  async view(token) { const t = lsGet('views', {}); const id = Object.keys(t).find(k => t[k] === token); if (!id) return { ok: false, error: 'Link presentasi tidak valid' }; const d = await this.load(id); d.rows.forEach(r => { r.by = ''; }); d.view = true; return d; },
   async viewLink(p, pin, reset) { const t = lsGet('views', {}); if (!t[p] || reset) t[p] = uid('v') + uid(''); lsSet('views', t); return { ok: true, token: t[p] }; },
   async load(id) { const d = lsGet('p:' + id, null); return d ? Object.assign({ ok: true }, d) : { ok: false, error: 'Project tidak ditemukan di browser ini' }; },
   async create(b) {
@@ -1177,11 +1178,12 @@ function contactHTML(r) {
   if (!deckOpt.contact) return '';
   const name = String(r.kontak || '').trim();
   const phones = String(r.telp || '').split(/\n|;|,|\s\/\s/).map(s => s.trim()).filter(Boolean);
-  if (!name && !phones.length) return '';
+  const links = String(r.link || '').match(/https?:\/\/[^\s]+/g) || [];
+  if (!name && !phones.length && !links.length) return '';     // tidak ada yang diisi → tidak ditampilkan
   return `<div class="ct">${name ? `<div class="ctn">${esc(name)}</div>` : ''}${phones.map(p => {
     const w = waNum(p);
     return w ? `<a class="wa" href="https://wa.me/${w}" target="_blank" rel="noopener">WA ${esc(p)}</a>` : `<span class="tel">${esc(p)}</span>`;
-  }).join('')}</div>`;
+  }).join('')}${links.map((u, i) => `<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">Link penawaran${links.length > 1 ? ' ' + (i + 1) : ''} ↗</a>`).join('')}</div>`;
 }
 function detailRowHTML(r, no, k) {
   const note = deckOpt.contact ? String(r.note || '').trim() : '';
@@ -1308,7 +1310,7 @@ function buildDeck() {
       <span id="dNum"></span><span class="sp"></span>
       <label><input type="checkbox" id="oDet" ${deckOpt.detail ? 'checked' : ''}> Detail kategori</label>
       <label><input type="checkbox" id="oZero" ${deckOpt.zero ? 'checked' : ''}> Item tanpa forecast</label>
-      ${S.view ? '' : `<label title="Tampilkan nama kontak, nomor WA, dan catatan di slide detail"><input type="checkbox" id="oCt" ${deckOpt.contact ? 'checked' : ''}> Kontak &amp; catatan</label>`}
+      ${S.view ? '' : `<label title="Tampilkan nama kontak, nomor WA, link penawaran, dan catatan di slide detail (hanya yang diisi)"><input type="checkbox" id="oCt" ${deckOpt.contact ? 'checked' : ''}> Kontak &amp; catatan</label>`}
       <button class="btn" id="dPrev">‹</button><button class="btn" id="dNext">›</button>
       <button class="btn" id="dFull">Layar penuh</button><button class="btn" id="dPrint">Cetak / PDF</button>
     </div><div class="stage" id="stage">${slides.map((h, i) => `<section class="slide">${h}<div class="s-foot"><span>Forecasting budget · bukan biaya fix, dapat berubah sewaktu-waktu · ${esc(date)}</span><span>${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}</span></div></section>`).join('')}</div>`;
@@ -1352,7 +1354,7 @@ document.addEventListener('mousemove', e => {
    BOOT
    ===================================================================== */
 async function boot() {
-  if (VTOKEN) {                                   // link klien: hanya presentasi, tanpa PIN, tanpa kontak vendor
+  if (VTOKEN) {                                   // link klien: hanya presentasi, tanpa PIN; kontak, WA, link & catatan tampil bila diisi
     const res = await Store.view(VTOKEN).catch(err => ({ ok: false, error: err.message }));
     if (!res.ok) { $('#app').innerHTML = `<div class="card gate"><h2>Link tidak berlaku</h2><p class="sub">${esc(res.error)}</p></div>`; return; }
     S = { id: res.id, meta: Object.assign({ name: '', lokasi: '', klien: '', picArs: '', picInt: '', fase: '', budget: 0, catatan: '' }, res.meta), cats: res.cats || [], rows: res.rows || [], view: true };
