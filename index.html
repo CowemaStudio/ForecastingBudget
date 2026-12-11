@@ -1269,13 +1269,10 @@ function buildDeck() {
   add(pieSlide('Forecast per kategori', 'Perkiraan biaya per kategori', cats, k, 'Total forecast',
     x => `${x.name} · ${x.disc} · ${x.n} item · ${fmtRp(x.v)}`, `Persentase ${k.basis}. Donat menampilkan 5 kategori terbesar; sisanya digabung "Lainnya".`));
 
-  /* 4 per vendor — donat */
+  /* (slide forecast per vendor dihapus — data vendor tetap dipakai untuk jumlah vendor di penutup) */
   let vend = Object.values(k.byVendor).filter(v => v.sum > 0 || !v.none);
   const none = vend.find(v => v.none); vend = vend.filter(v => !v.none).sort((a, b) => b.sum - a.sum || b.n - a.n);
   const vl = vend.map(v => ({ name: v.name, v: v.sum, n: v.n, cats: v.cats }));
-  add(pieSlide('Forecast per vendor', 'Perkiraan biaya per vendor', vl, k, 'Total forecast',
-    x => `${x.name} · ${x.n} item · ${fmtRp(x.v)}${x.cats ? ' · ' + [...x.cats].join(', ') : ''}`,
-    `Berdasarkan vendor terpilih. Persentase ${k.basis}.`, none && none.sum ? { name: 'Vendor belum ditentukan', v: none.sum, n: none.n } : null));
 
   /* 5+ detail per kategori — teks lengkap; slide dibagi otomatis menurut tinggi isi */
   if (deckOpt.detail) S.cats.forEach((c, ci) => {
