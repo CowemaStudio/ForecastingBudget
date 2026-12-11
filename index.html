@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Budget Project · Cowema Studio Arsitektur</title>
+<title>Forecasting Budget · Cowema Studio Arsitektur</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -109,6 +109,8 @@ table.ed select{cursor:pointer;padding-right:4px}
 table.ed input:hover,table.ed textarea:hover,table.ed select:hover{border-color:var(--ink3)}
 table.ed input:focus,table.ed textarea:focus,table.ed select:focus{border-color:var(--brass);outline:none;box-shadow:0 0 0 3px rgba(140,106,63,.15)}
 table.ed ::placeholder{color:#BDB6A9}
+.fc-note{margin:18px 0 0;padding:10px 16px;border-radius:10px;background:var(--brass-l);color:#5B4527;font-size:13px}
+.fc-note b{font-weight:600;color:#3F2F18}
 .howto{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:12.5px;color:var(--ink2);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:16px 0 0}
 .howto b{color:var(--ink);font-weight:600}
 .howto .k{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:4px;padding:0 6px;font-size:11px;margin:0 2px}
@@ -182,6 +184,9 @@ dialog .f{margin-bottom:12px}
 .cover .meta3 small{display:block;font:600 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
 .cover .meta3 span{font:500 17px/1.3 var(--serif)}
 .cover .big{font:600 40px/1 var(--serif);margin-top:30px;font-variant-numeric:tabular-nums}
+.cover-note{margin-top:22px;font:500 12px/1.5 var(--sans);color:var(--ink2);max-width:640px;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:#fff}
+.fc-box{margin-top:22px;padding:14px 18px;border-left:3px solid var(--brass);background:#F3EEE5;font-size:14px;line-height:1.55;color:var(--ink2)}
+.fc-box b{display:block;font:600 10px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--brass);margin-bottom:4px}
 .cover .bigl{font:600 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);margin-top:8px}
 /* deck kpis */
 .dk{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
@@ -385,6 +390,7 @@ const DISC = { Arsitektur: 'var(--d-ars)', Interior: 'var(--d-int)', Lanskap: 'v
 const DISC_ORDER = ['Arsitektur', 'Interior', 'Lanskap', 'Lainnya'];
 const TAHAP = ['', 'Desain', 'Skematik', 'Drawing Detail', 'Penawaran', 'Negosiasi', 'Deal / PO', 'Produksi', 'Terpasang'];
 const LS = 'csa-budget:';
+const FC_NOTE = 'Seluruh nominal adalah forecasting budget (perkiraan biaya), bukan biaya fix, dan dapat berubah sewaktu-waktu.';
 
 /* ---------------- utils ---------------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -521,15 +527,15 @@ function calc() {
     if (!byVendor[key]) byVendor[key] = { name: v === '—' ? 'Belum ditentukan' : v, sum: 0, n: 0, none: v === '—', cats: new Set() };
     byVendor[key].sum += b; byVendor[key].n++; byVendor[key].cats.add(c.name);
   });
-  return { total, offer, bk, base, basis: bk ? 'dari budget klien' : 'dari total alokasi', byCat, byDisc, byVendor, diff: bk - total };
+  return { total, offer, bk, base, basis: bk ? 'dari budget klien' : 'dari total forecast', byCat, byDisc, byVendor, diff: bk - total };
 }
 
 /* =====================================================================
    HOME — daftar project + buat project baru
    ===================================================================== */
 async function renderHome() {
-  document.title = 'Budget Project · ' + CONFIG.STUDIO;
-  $('#topbar').innerHTML = `<a class="brand" href="./"><b>Cowema Studio</b> · Budget Project</a><div style="flex:1"></div>
+  document.title = 'Forecasting Budget · ' + CONFIG.STUDIO;
+  $('#topbar').innerHTML = `<a class="brand" href="./"><b>Cowema Studio</b> · Forecasting Budget</a><div style="flex:1"></div>
     ${adminPin() ? `<span class="pill ok">Admin</span><button class="btn sm" id="bAdmOut">Keluar admin</button>` : `<span class="pill ${REMOTE ? 'ok' : ''}">${REMOTE ? 'Tersambung Google Sheet' : 'Mode lokal'}</span>`}`;
   $('#bAdmOut') && ($('#bAdmOut').onclick = () => { sessionStorage.removeItem(LS + 'admin'); location.href = './'; });
   $('#app').innerHTML = `
@@ -630,9 +636,9 @@ async function renderHome() {
 
 /* Layar PIN saat membuka link ?p=... tanpa PIN yang valid — data belum dimuat sama sekali. */
 function renderGate(msg) {
-  $('#topbar').innerHTML = `<a class="brand" href="./">← <b>CSA</b> · Budget Project</a>`;
+  $('#topbar').innerHTML = `<a class="brand" href="./">← <b>CSA</b> · Forecasting Budget</a>`;
   $('#app').innerHTML = `<section class="card gate"><h2>PIN diperlukan</h2>
-    <p class="sub">Project ini terkunci. Masukkan PIN project untuk melihat dan mengedit angka anggaran.</p>
+    <p class="sub">Project ini terkunci. Masukkan PIN project untuk melihat dan mengedit angka forecast.</p>
     <form id="gateForm" class="gate-f">
       <label class="f">Nama Anda<input name="by" required value="${esc(who)}" autocomplete="name"></label>
       <label class="f">PIN project<input name="pin" type="password" required inputmode="numeric" autocomplete="off" placeholder="••••••" class="pinbox"></label>
@@ -661,7 +667,7 @@ function blankRow(cat, extra) {
   return Object.assign({ id: uid('r'), cat, ord: 0, item: '', spec: '', vendor: '', alt: '', kontak: '', telp: '', budget: 0, offer: 0, tahap: '', note: '', link: '' }, extra || {});
 }
 function normalizeImport(d) {
-  if (!d || !Array.isArray(d.cats) || !Array.isArray(d.rows)) throw new Error('format bukan ekspor Budget Project');
+  if (!d || !Array.isArray(d.cats) || !Array.isArray(d.rows)) throw new Error('format bukan ekspor Forecasting Budget');
   const idmap = {};
   const cats = d.cats.map(c => { const id = uid('c'); idmap[c.id] = id; return { id, name: String(c.name || 'Kategori'), disc: DISC[c.disc] ? c.disc : 'Lainnya' }; });
   const rows = d.rows.filter(r => idmap[r.cat]).map((r, i) => blankRow(idmap[r.cat], {
@@ -730,10 +736,11 @@ function renderEditor() {
   app.classList.toggle('ro', !canEdit);
   const m = S.meta;
   app.innerHTML = `
+    <div class="fc-note"><b>Forecasting budget</b> — ${esc(FC_NOTE)}</div>
     <div class="kpis">
       <div class="kpi"><div class="l">Budget klien</div><input class="v" data-m="budget" inputmode="decimal" value="${m.budget ? fmtNum(m.budget) : ''}" placeholder="mis. 5.000.000.000" ${canEdit ? '' : 'readonly'}><div class="s" id="kBk">${m.budget ? fmtShort(m.budget) : 'Belum diisi'}</div></div>
-      <div class="kpi"><div class="l">Total dialokasikan</div><div class="v" id="kTot"></div><div class="s" id="kTotS"></div></div>
-      <div class="kpi"><div class="l" id="kDiffL">Sisa budget</div><div class="v" id="kDiff"></div><div class="s" id="kDiffS"></div></div>
+      <div class="kpi"><div class="l">Total forecast</div><div class="v" id="kTot"></div><div class="s" id="kTotS"></div></div>
+      <div class="kpi"><div class="l" id="kDiffL">Sisa budget klien</div><div class="v" id="kDiff"></div><div class="s" id="kDiffS"></div></div>
       <div class="kpi"><div class="l">Total penawaran vendor</div><div class="v" id="kOff"></div><div class="s" id="kOffS"></div></div>
     </div>
     <div class="card" style="padding:16px 24px;margin-top:14px">
@@ -755,7 +762,7 @@ function renderEditor() {
       <span>Pindah kolom: <span class="k">Tab</span></span>
       <span>Undo <span class="k">Ctrl</span>+<span class="k">Z</span> · Redo <span class="k">Ctrl</span>+<span class="k">Shift</span>+<span class="k">Z</span> (Mac: ⌘)</span>
       <span>Geser kolom: scrollbar di bawah layar atau <span class="k">Shift</span>+scroll</span>
-      <span>Budget: ketik angka saja, titik ribuan muncul sendiri (atau <i>750jt</i>, <i>1,5 M</i>)</span>
+      <span>Forecast: ketik angka saja, titik ribuan muncul sendiri (atau <i>750jt</i>, <i>1,5 M</i>)</span>
       <span><b>⋯</b> = kontak, telepon, link penawaran &amp; catatan (<b>●</b> = sudah ada isinya)</span>
       <span><b>▾</b> di judul kategori = buka/tutup</span></div>
     <div id="cats">${S.cats.map((c, i) => catHTML(c, i)).join('')}</div>
@@ -778,7 +785,7 @@ function catHTML(c, i) {
       <span class="edit-only"><button class="iconb" data-act="catup" title="Naikkan">↑</button><button class="iconb" data-act="catdown" title="Turunkan">↓</button><button class="iconb" data-act="delcat" title="Hapus kategori">✕</button></span>
     </div>
     <div class="thead-box"><table class="ed"><colgroup><col style="width:34px"><col style="width:20%"><col style="width:15%"><col style="width:10%"><col style="width:10%"><col style="width:112px"><col style="width:120px"><col style="width:120px"><col style="width:54px"><col style="width:116px"></colgroup>
-      <thead><tr><th class="no">#</th><th class="c-item">Pekerjaan</th><th>Spesifikasi / material</th><th>Vendor terpilih</th><th>Vendor pembanding</th><th>Tahap</th><th style="text-align:right">Budget (Rp)</th><th style="text-align:right">Penawaran (Rp)</th><th style="text-align:right">%</th><th></th></tr></thead>
+      <thead><tr><th class="no">#</th><th class="c-item">Pekerjaan</th><th>Spesifikasi / material</th><th>Vendor terpilih</th><th>Vendor pembanding</th><th>Tahap</th><th style="text-align:right">Forecast (Rp)</th><th style="text-align:right">Penawaran (Rp)</th><th style="text-align:right">%</th><th></th></tr></thead>
     </table></div></div>
     <div class="tbl-wrap"><table class="ed"><colgroup><col style="width:34px"><col style="width:20%"><col style="width:15%"><col style="width:10%"><col style="width:10%"><col style="width:112px"><col style="width:120px"><col style="width:120px"><col style="width:54px"><col style="width:116px"></colgroup>
       <tbody>${rows.map((r, j) => rowHTML(r, j)).join('')}</tbody>
@@ -797,7 +804,7 @@ function rowHTML(r, j) {
     <td data-l="Vendor terpilih"><input ${a} data-k="vendor" list="dl-vendor" value="${esc(r.vendor)}" placeholder="Vendor…"></td>
     <td data-l="Vendor pembanding"><input ${a} data-k="alt" value="${esc(r.alt)}" placeholder="Pembanding…"></td>
     <td data-l="Tahap"><select ${a} data-k="tahap">${TAHAP.map(t => `<option value="${t}" ${t === r.tahap ? 'selected' : ''}>${t || '—'}</option>`).join('')}</select></td>
-    <td data-l="Budget (Rp)"><input ${a} data-k="budget" class="money" inputmode="decimal" value="${r.budget ? fmtNum(r.budget) : ''}" placeholder="0"></td>
+    <td data-l="Forecast (Rp)"><input ${a} data-k="budget" class="money" inputmode="decimal" value="${r.budget ? fmtNum(r.budget) : ''}" placeholder="0"></td>
     <td data-l="Penawaran (Rp)"><input ${a} data-k="offer" class="money" inputmode="decimal" value="${r.offer ? fmtNum(r.offer) : ''}" placeholder="0"></td>
     <td class="pct" data-l="Bobot" data-pct="${r.id}"></td>
     <td class="act"><button class="iconb" data-act="detail" title="Kontak vendor, telepon, link penawaran, catatan">${r.kontak || r.telp || r.link || r.note ? '●' : '⋯'}</button><span class="edit-only"><button class="iconb" data-act="up" title="Naik">↑</button><button class="iconb" data-act="down" title="Turun">↓</button><button class="iconb" data-act="delrow" title="Hapus">✕</button></span></td>
@@ -858,17 +865,17 @@ function refreshTotals() {
   $('#kTot').textContent = fmtShort(k.total);
   $('#kTotS').textContent = fmtRp(k.total) + (k.bk ? ' · ' + fmtPct(pct(k.total, k.bk)) + ' dari budget' : '');
   const over = k.bk && k.diff < 0;
-  $('#kDiffL').textContent = over ? 'Melebihi budget' : 'Sisa budget';
+  $('#kDiffL').textContent = over ? 'Forecast melebihi budget' : 'Sisa budget klien';
   $('#kDiff').textContent = k.bk ? fmtShort(Math.abs(k.diff)) : '—';
   $('#kDiff').className = 'v ' + (k.bk ? (over ? 'neg' : 'pos') : '');
   $('#kDiffS').textContent = k.bk ? fmtRp(Math.abs(k.diff)) : 'Isi budget klien dulu';
   $('#kBk').textContent = k.bk ? fmtRp(k.bk) : 'Belum diisi';
   $('#kOff').textContent = fmtShort(k.offer);
-  $('#kOffS').textContent = k.offer ? (k.offer > k.total ? 'Di atas alokasi ' : 'Di bawah alokasi ') + fmtShort(Math.abs(k.offer - k.total)) : 'Belum ada penawaran';
+  $('#kOffS').textContent = k.offer ? (k.offer > k.total ? 'Di atas forecast ' : 'Di bawah forecast ') + fmtShort(Math.abs(k.offer - k.total)) : 'Belum ada penawaran';
   const parts = DISC_ORDER.filter(d => k.byDisc[d] > 0);
   const tot = k.total || 1;
   $('#dStack').innerHTML = parts.map(d => `<i style="flex:${k.byDisc[d]};background:${DISC[d]}" data-tip="${d}: ${fmtRp(k.byDisc[d])} (${fmtPct(pct(k.byDisc[d], tot))})"></i>`).join('') || '<i style="flex:1;background:var(--line)"></i>';
-  $('#dLeg').innerHTML = parts.map(d => `<span style="--c:${DISC[d]}">${d} · <b>${fmtShort(k.byDisc[d])}</b> (${fmtPct(pct(k.byDisc[d], tot))})</span>`).join('') || '<span style="--c:var(--line)">Belum ada alokasi</span>';
+  $('#dLeg').innerHTML = parts.map(d => `<span style="--c:${DISC[d]}">${d} · <b>${fmtShort(k.byDisc[d])}</b> (${fmtPct(pct(k.byDisc[d], tot))})</span>`).join('') || '<span style="--c:var(--line)">Belum ada forecast</span>';
   S.cats.forEach(c => {
     const el = $(`[data-sub="${c.id}"]`); if (!el) return;
     el.textContent = fmtRp(k.byCat[c.id].sum);
@@ -1078,14 +1085,14 @@ function askPin(show) {
 }
 
 function exportJSON() {
-  download(slug(S.meta.name || S.id) + '-budget.json', JSON.stringify({ format: 'csa-budget-v1', exported: new Date().toISOString(), meta: S.meta, cats: S.cats, rows: S.rows }, null, 1), 'application/json');
+  download(slug(S.meta.name || S.id) + '-forecast.json', JSON.stringify({ format: 'csa-budget-v1', exported: new Date().toISOString(), meta: S.meta, cats: S.cats, rows: S.rows }, null, 1), 'application/json');
 }
 function exportCSV() {
   const k = calc(); const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const lines = [['Kategori', 'Disiplin', 'Pekerjaan', 'Spesifikasi', 'Vendor', 'Vendor pembanding', 'Kontak', 'Telepon', 'Tahap', 'Budget', 'Penawaran', 'Bobot %', 'Catatan', 'Link'].map(q).join(';')];
+  const lines = [['Kategori', 'Disiplin', 'Pekerjaan', 'Spesifikasi', 'Vendor', 'Vendor pembanding', 'Kontak', 'Telepon', 'Tahap', 'Forecast', 'Penawaran', 'Bobot %', 'Catatan', 'Link'].map(q).join(';')];
   S.cats.forEach(c => S.rows.filter(r => r.cat === c.id).sort((a, b) => a.ord - b.ord).forEach(r =>
     lines.push([c.name, c.disc, r.item, r.spec, r.vendor, r.alt, r.kontak, r.telp, r.tahap, Math.round(r.budget || 0), Math.round(r.offer || 0), pct(r.budget, k.base).toFixed(2).replace('.', ','), r.note, r.link].map(q).join(';'))));
-  download(slug(S.meta.name || S.id) + '-budget.csv', '﻿' + lines.join('\r\n'), 'text/csv');
+  download(slug(S.meta.name || S.id) + '-forecast.csv', '﻿' + lines.join('\r\n'), 'text/csv');
 }
 $('#fileImport').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
@@ -1145,7 +1152,7 @@ function pieSlide(eyebrow, title, items, k, centerTop, tipFn, foot, none) {
   if (restSum > 0) parts.push({ v: restSum, c: PIE_REST, tip: `Lainnya (${rest.length}) · ${fmtRp(restSum)}` });
   if (none) parts.push({ v: none.v, c: PIE_NONE, tip: `${none.name} · ${none.n} item · ${fmtRp(none.v)}` });
   const sisa = k.bk && k.diff > 0 ? k.diff : 0;   // lingkaran = budget klien, sisanya irisan "belum dialokasikan"
-  if (sisa) parts.push({ v: sisa, c: PIE_SISA, sisa: true, tip: `Sisa budget belum dialokasikan · ${fmtRp(sisa)}` });
+  if (sisa) parts.push({ v: sisa, c: PIE_SISA, sisa: true, tip: `Sisa budget klien di luar forecast · ${fmtRp(sisa)}` });
   const whole = parts.reduce((s, p) => s + p.v, 0);
   /* daftar kanan: 5 besar berwarna, lalu sisanya (maks. muat) abu-abu */
   const maxRows = 13, shownRest = rest.filter(x => x.v > 0).slice(0, Math.max(0, maxRows - top.length - (none ? 1 : 0) - (sisa ? 1 : 0) - 1));
@@ -1155,12 +1162,12 @@ function pieSlide(eyebrow, title, items, k, centerTop, tipFn, foot, none) {
     .concat(shownRest.map(x => li(PIE_REST, x.name, x.v, fmtPct(pct(x.v, k.base)), tipFn(x), true)))
     .concat(hidden > 0 ? [li(PIE_REST, `${hidden} lainnya${rest.length - hidden ? '' : ''}`, rest.slice(shownRest.length).reduce((s, x) => s + x.v, 0), rest.slice(shownRest.length).reduce((s, x) => s + x.n, 0) + ' item', 'Gabungan sisanya', true)] : [])
     .concat(none ? [li(PIE_NONE, none.name, none.v, fmtPct(pct(none.v, k.base)), `${none.name} · ${none.n} item`, true)] : [])
-    .concat(sisa ? [li(PIE_SISA + ';outline:1px dashed #B9B0A0;outline-offset:-1px', 'Sisa budget (belum dialokasikan)', sisa, fmtPct(pct(sisa, k.base)), 'Budget klien dikurangi total alokasi', true)] : []);
+    .concat(sisa ? [li(PIE_SISA + ';outline:1px dashed #B9B0A0;outline-offset:-1px', 'Sisa budget klien (di luar forecast)', sisa, fmtPct(pct(sisa, k.base)), 'Budget klien dikurangi total forecast', true)] : []);
   const rh = Math.min(38, Math.floor(430 / Math.max(rows.length, 1)));
   return `<div class="eyebrow">${esc(eyebrow)}</div><h2 class="s-title">${esc(title)}</h2>
     <div class="s-body" style="top:180px"><div class="two" style="align-items:center;height:100%">
       <div style="display:flex;justify-content:center;align-items:center">${donutSVG(parts, 400, sisa ? 'Budget klien' : centerTop, fmtShort(whole))}</div>
-      <div class="plist" style="--rh:${rh}px">${rows.join('') || '<div class="pl muted"><span class="n">Belum ada alokasi</span></div>'}</div>
+      <div class="plist" style="--rh:${rh}px">${rows.join('') || '<div class="pl muted"><span class="n">Belum ada forecast</span></div>'}</div>
     </div><div style="position:absolute;bottom:-4px;left:0;font-size:11px;color:var(--ink3)">${foot}</div></div>`;
 }
 
@@ -1189,7 +1196,7 @@ function detailRowHTML(r, no, k) {
     ${note ? `<tr class="nt"><td></td><td colspan="6" class="${note.length > 320 ? 'long' : ''}"><b>Catatan</b>${esc(note)}</td></tr>` : ''}</tbody>`;
 }
 const DT_COLS = '<colgroup><col style="width:34px"><col style="width:26%"><col style="width:25%"><col style="width:21%"><col style="width:10%"><col style="width:9%"><col style="width:58px"></colgroup>';
-const DT_HEAD = '<thead><tr><th>No</th><th>Pekerjaan</th><th>Spesifikasi</th><th>Vendor &amp; kontak</th><th>Tahap</th><th class="r">Budget</th><th class="r">%</th></tr></thead>';
+const DT_HEAD = '<thead><tr><th>No</th><th>Pekerjaan</th><th>Spesifikasi</th><th>Vendor &amp; kontak</th><th>Tahap</th><th class="r">Forecast</th><th class="r">%</th></tr></thead>';
 /* Ukur tinggi asli setiap item di slide tak terlihat, lalu bagi ke beberapa slide tanpa memotong teks. */
 function paginateDetail(groups) {
   const m = document.createElement('div');
@@ -1216,7 +1223,7 @@ function buildDeck() {
 
   /* 1 cover */
   add(`<div class="cover">
-    <div class="eyebrow">Presentasi Alokasi Anggaran</div>
+    <div class="eyebrow">Forecasting Budget</div>
     <div class="t">${esc(m.name || S.id)}</div>
     <div style="font:500 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">${esc(date)}${m.fase ? ' · Fase ' + esc(m.fase) : ''}</div>
     <div class="rule"></div>
@@ -1226,7 +1233,8 @@ function buildDeck() {
       <div><small>PIC</small><span>${esc([m.picArs, m.picInt].filter(Boolean).join(' · ') || '—')}</span></div>
     </div>
     <div class="big">${k.bk ? fmtRp(k.bk) : fmtRp(k.total)}</div>
-    <div class="bigl">${k.bk ? 'Budget klien' : 'Total alokasi anggaran'}</div>
+    <div class="bigl">${k.bk ? 'Budget klien' : 'Total forecast'}</div>
+    <div class="cover-note">${esc(FC_NOTE)}</div>
   </div><div class="s-head"><span>${esc(CONFIG.STUDIO)}</span><span>Confidential</span></div>`, true);
 
   /* 2 ringkasan */
@@ -1234,12 +1242,12 @@ function buildDeck() {
   const tahapCount = {}; S.rows.forEach(r => { const t = r.tahap || 'Belum ditentukan'; tahapCount[t] = (tahapCount[t] || 0) + 1; });
   const withVendor = S.rows.filter(r => (r.vendor || '').trim()).length, withOffer = S.rows.filter(r => r.offer > 0).length, withBudget = S.rows.filter(r => r.budget > 0).length;
   const over = k.bk && k.diff < 0;
-  add(`<div class="eyebrow">Ringkasan</div><h2 class="s-title">Posisi anggaran saat ini</h2>
+  add(`<div class="eyebrow">Ringkasan</div><h2 class="s-title">Posisi forecast saat ini</h2>
     <div class="s-body">
       <div class="dk">
         <div><small>Budget klien</small><b>${k.bk ? fmtShort(k.bk) : '—'}</b><em>${k.bk ? fmtRp(k.bk) : 'belum ditetapkan'}</em></div>
-        <div><small>Total dialokasikan</small><b>${fmtShort(k.total)}</b><em>${k.bk ? fmtPct(pct(k.total, k.bk)) + ' dari budget' : fmtRp(k.total)}</em></div>
-        <div><small>${over ? 'Melebihi budget' : 'Sisa budget'}</small><b style="color:${k.bk ? (over ? 'var(--warn)' : 'var(--ok)') : 'inherit'}">${k.bk ? fmtShort(Math.abs(k.diff)) : '—'}</b><em>${k.bk ? fmtRp(Math.abs(k.diff)) : '—'}</em></div>
+        <div><small>Total forecast</small><b>${fmtShort(k.total)}</b><em>${k.bk ? fmtPct(pct(k.total, k.bk)) + ' dari budget' : fmtRp(k.total)}</em></div>
+        <div><small>${over ? 'Forecast melebihi budget' : 'Sisa budget klien'}</small><b style="color:${k.bk ? (over ? 'var(--warn)' : 'var(--ok)') : 'inherit'}">${k.bk ? fmtShort(Math.abs(k.diff)) : '—'}</b><em>${k.bk ? fmtRp(Math.abs(k.diff)) : '—'}</em></div>
         <div><small>Penawaran masuk</small><b>${fmtShort(k.offer)}</b><em>${withOffer} dari ${S.rows.length} item</em></div>
       </div>
       <div style="margin-top:46px"><div class="dsec">Komposisi per disiplin</div>
@@ -1249,7 +1257,7 @@ function buildDeck() {
       <div class="two" style="margin-top:34px">
         <div><div class="dsec">Kesiapan item</div>
           <div class="statl"><span>Item pekerjaan</span><b>${S.rows.length}</b></div>
-          <div class="statl"><span>Sudah ada budget</span><b>${withBudget}</b></div>
+          <div class="statl"><span>Sudah ada forecast</span><b>${withBudget}</b></div>
           <div class="statl"><span>Vendor sudah dipilih</span><b>${withVendor}</b></div></div>
         <div><div class="dsec">Tahap desain</div>
           ${Object.entries(tahapCount).sort((a, b) => (TAHAP.indexOf(a[0]) + 1 || 99) - (TAHAP.indexOf(b[0]) + 1 || 99)).slice(0, 3).map(([t, n]) => `<div class="statl"><span>${esc(t)}</span><b>${n} item</b></div>`).join('')}</div>
@@ -1258,14 +1266,14 @@ function buildDeck() {
 
   /* 3 per kategori — donat (5 terbesar + Lainnya) + daftar lengkap */
   const cats = S.cats.map(c => ({ name: c.name, v: k.byCat[c.id].sum, n: k.byCat[c.id].n, disc: c.disc })).filter(x => x.n).sort((a, b) => b.v - a.v);
-  add(pieSlide('Alokasi per kategori', 'Ke mana anggaran dialokasikan', cats, k, 'Total dialokasikan',
+  add(pieSlide('Forecast per kategori', 'Perkiraan biaya per kategori', cats, k, 'Total forecast',
     x => `${x.name} · ${x.disc} · ${x.n} item · ${fmtRp(x.v)}`, `Persentase ${k.basis}. Donat menampilkan 5 kategori terbesar; sisanya digabung "Lainnya".`));
 
   /* 4 per vendor — donat */
   let vend = Object.values(k.byVendor).filter(v => v.sum > 0 || !v.none);
   const none = vend.find(v => v.none); vend = vend.filter(v => !v.none).sort((a, b) => b.sum - a.sum || b.n - a.n);
   const vl = vend.map(v => ({ name: v.name, v: v.sum, n: v.n, cats: v.cats }));
-  add(pieSlide('Alokasi per vendor', 'Distribusi anggaran ke vendor', vl, k, 'Total dialokasikan',
+  add(pieSlide('Forecast per vendor', 'Perkiraan biaya per vendor', vl, k, 'Total forecast',
     x => `${x.name} · ${x.n} item · ${fmtRp(x.v)}${x.cats ? ' · ' + [...x.cats].join(', ') : ''}`,
     `Berdasarkan vendor terpilih. Persentase ${k.basis}.`, none && none.sum ? { name: 'Vendor belum ditentukan', v: none.sum, n: none.n } : null));
 
@@ -1291,8 +1299,9 @@ function buildDeck() {
   /* penutup */
   add(`<div class="eyebrow">Penutup</div><h2 class="s-title">Catatan</h2>
     <div class="s-body" style="bottom:200px"><div class="closing">
-      <p>${esc(m.catatan || 'Angka di atas merupakan alokasi anggaran per kategori dan vendor, bukan penawaran final. Nilai akan diperbarui seiring proses desain, penawaran, dan negosiasi dengan vendor.')}</p>
-      <div>${[['Budget klien', k.bk ? fmtRp(k.bk) : '—'], ['Total dialokasikan', fmtRp(k.total)], [over ? 'Melebihi budget' : 'Sisa budget', k.bk ? fmtRp(Math.abs(k.diff)) : '—'], ['Jumlah kategori', S.cats.length], ['Jumlah vendor', vend.length]].map(([a, b]) => `<div class="statl"><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+      <div><p>${esc(m.catatan || 'Nilai pada presentasi ini merupakan forecasting budget per kategori dan vendor, bukan penawaran final. Nilai akan diperbarui seiring proses desain, penawaran, dan negosiasi dengan vendor.')}</p>
+        <div class="fc-box"><b>Bukan biaya fix</b>${esc(FC_NOTE)} Biaya final mengikuti penawaran resmi dan kontrak dengan masing-masing vendor.</div></div>
+      <div>${[['Budget klien', k.bk ? fmtRp(k.bk) : '—'], ['Total forecast', fmtRp(k.total)], [over ? 'Forecast melebihi budget' : 'Sisa budget klien', k.bk ? fmtRp(Math.abs(k.diff)) : '—'], ['Jumlah kategori', S.cats.length], ['Jumlah vendor', vend.length]].map(([a, b]) => `<div class="statl"><span>${a}</span><b>${b}</b></div>`).join('')}</div>
     </div></div>
     <div class="kop"><b>${esc(CONFIG.STUDIO)}</b>${esc(CONFIG.KOP)}</div>`);
 
@@ -1301,11 +1310,11 @@ function buildDeck() {
       ${S.view ? '' : `<button class="btn" id="dBack">← Editor</button>`}
       <span id="dNum"></span><span class="sp"></span>
       <label><input type="checkbox" id="oDet" ${deckOpt.detail ? 'checked' : ''}> Detail kategori</label>
-      <label><input type="checkbox" id="oZero" ${deckOpt.zero ? 'checked' : ''}> Item tanpa budget</label>
+      <label><input type="checkbox" id="oZero" ${deckOpt.zero ? 'checked' : ''}> Item tanpa forecast</label>
       ${S.view ? '' : `<label title="Tampilkan nama kontak, nomor WA, dan catatan di slide detail"><input type="checkbox" id="oCt" ${deckOpt.contact ? 'checked' : ''}> Kontak &amp; catatan</label>`}
       <button class="btn" id="dPrev">‹</button><button class="btn" id="dNext">›</button>
       <button class="btn" id="dFull">Layar penuh</button><button class="btn" id="dPrint">Cetak / PDF</button>
-    </div><div class="stage" id="stage">${slides.map((h, i) => `<section class="slide">${h}<div class="s-foot"><span>Alokasi anggaran · ${esc(date)}</span><span>${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}</span></div></section>`).join('')}</div>`;
+    </div><div class="stage" id="stage">${slides.map((h, i) => `<section class="slide">${h}<div class="s-foot"><span>Forecasting budget · bukan biaya fix, dapat berubah sewaktu-waktu · ${esc(date)}</span><span>${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}</span></div></section>`).join('')}</div>`;
   $('#dBack') && ($('#dBack').onclick = closeDeck);
   $('#dPrev').onclick = () => go(-1); $('#dNext').onclick = () => go(1);
   $('#dFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('#deck').requestFullscreen?.();
@@ -1370,7 +1379,7 @@ function openProject(res) {
     if (cached.dirty.meta) { S.meta = cached.S.meta; dirty.meta = true; }
     if (cached.dirty.cats) { S.cats = cached.S.cats; dirty.cats = true; }
   }
-  document.title = (S.meta.name || PID) + ' · Budget · CSA';
+  document.title = (S.meta.name || PID) + ' · Forecasting Budget · CSA';
   canEdit = true; who = who || 'PIC';
   renderTop(); renderEditor();
   if (Q.get('mode') === 'present') openDeck();
